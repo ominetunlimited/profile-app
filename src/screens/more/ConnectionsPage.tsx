@@ -1,179 +1,184 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { Link } from 'react-router-dom'
 import { AppShell } from '@/shared/ui/AppShell'
+import { UserAvatar } from '@/shared/ui/UserAvatar'
+import { IconMessage, IconSearch } from '@/shared/ui/icons'
 import { useAccount } from '@/app/AccountContext'
 import { ownerKey } from '@/app/activityStore'
 import { acceptConnectionRequest, connectionsInCommon, listConnectionRecordsFor, onConnectionsChange, removeConnection, sendConnectionRequest, type ConnectionRecord } from '@/app/connectionStore'
 import { mutualLabel, suggestPeopleFor } from '@/app/connectionSuggestions'
 import { findAccountByEmail, useAccountsCacheVersion } from '@/app/demoAccountStore'
 
+type Tab = 'network' | 'requests' | 'discover'
+
 /**
- * §10.1 Mobile Bottom Navigation's "connections" tab. Previously honestly
- * empty because no connection-request pipeline existed anywhere in this
- * build; connectionStore.ts (built for ProfilePage's real Connect button)
- * now makes this real — every actual request/acceptance this account is
- * party to, not fabricated contacts.
+ * §10.1 Connections: a Trust Graph, not a follower count. Every card is a real
+ * request or acceptance this account is party to; suggestions come from mutual
+ * connections and city, never popularity (§17.1).
  */
 export function ConnectionsPage() {
   const { account } = useAccount()
   const owner = ownerKey(account)
   useAccountsCacheVersion()
   const [records, setRecords] = useState(() => listConnectionRecordsFor(owner))
+  const [tab, setTab] = useState<Tab>('network')
+  const [q, setQ] = useState('')
 
-  function refresh() {
-    setRecords(listConnectionRecordsFor(owner))
-  }
+  const refresh = () => setRecords(listConnectionRecordsFor(owner))
+  // Connections load async and receive Realtime pushes (e.g. an acceptance from another device).
+  useEffect(() => onConnectionsChange(refresh), [owner]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Pipeline repair Phase A: the connections cache loads asynchronously (and
-  // receives a Realtime push, e.g. someone accepting your request from
-  // another device) — without this, this list would freeze at whatever the
-  // cache held on mount.
-  useEffect(() => onConnectionsChange(refresh), [owner])
-
+  const me = owner.toLowerCase()
   const accepted = records.filter((r) => r.status === 'accepted')
-  const receivedPending = records.filter((r) => r.status === 'pending' && r.recipientEmail.toLowerCase() === owner.toLowerCase())
-  const sentPending = records.filter((r) => r.status === 'pending' && r.requesterEmail.toLowerCase() === owner.toLowerCase())
-
-  function otherEmail(r: ConnectionRecord): string {
-    return r.requesterEmail.toLowerCase() === owner.toLowerCase() ? r.recipientEmail : r.requesterEmail
-  }
-
+  const received = records.filter((r) => r.status === 'pending' && r.recipientEmail.toLowerCase() === me)
+  const sent = records.filter((r) => r.status === 'pending' && r.requesterEmail.toLowerCase() === me)
+  const other = (r: ConnectionRecord) => (r.requesterEmail.toLowerCase() === me ? r.recipientEmail : r.requesterEmail)
   const suggestions = suggestPeopleFor(owner)
-  const actionBtn = 'min-h-[44px] rounded-xl px-4 text-[13px] font-semibold'
+
+  const match = (email: string) => {
+    if (!q.trim()) return true
+    const p = findAccountByEmail(email)
+    return `${p?.legalName ?? email} ${p && 'headline' in p ? p.headline ?? '' : ''}`.toLowerCase().includes(q.trim().toLowerCase())
+  }
+  const shown = accepted.filter((r) => match(other(r)))
+
+  const tabs: { key: Tab; label: string; count?: number }[] = [
+    { key: 'network', label: 'My network', count: accepted.length },
+    { key: 'requests', label: 'Requests', count: received.length + sent.length },
+    { key: 'discover', label: 'People you may know', count: suggestions.length },
+  ]
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-[980px] px-4 pb-16 pt-6 sm:px-8">
+      <div className="mx-auto max-w-[1100px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
         <header className="mb-6">
-          <h1 className="text-[clamp(24px,3.4vw,34px)] font-bold leading-tight tracking-tight text-text-0">Connections</h1>
-          <p className="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-1">
-            Use Search in the header to find people and organisations, then Connect from their profile.
-          </p>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Connections</div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-text-0 sm:text-[28px]">Your professional network</h1>
+          <p className="mt-1 max-w-xl text-sm text-text-1">People you have worked with and trust. To find someone new, use Search in the header and Connect from their profile.</p>
         </header>
 
-        <dl className="mb-7 grid grid-cols-3 gap-3">
-          {[
-            ['Connections', accepted.length],
-            ['Requests', receivedPending.length],
-            ['Pending', sentPending.length],
-          ].map(([label, n]) => (
-            <div key={label as string} className="rounded-2xl border border-border bg-surface px-4 py-3.5">
-              <dt className="text-[12px] font-medium text-text-1">{label}</dt>
-              <dd className="mt-0.5 text-[clamp(24px,3vw,32px)] font-bold leading-none tracking-tight text-text-0">{n}</dd>
-            </div>
+        <div role="tablist" aria-label="Connections" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
+          {tabs.map((t) => (
+            <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`-mb-px flex flex-none items-center gap-2 border-b-2 px-3 pb-3 pt-1 text-sm font-semibold transition-colors ${tab === t.key ? 'border-accent text-accent' : 'border-transparent text-text-1 hover:text-text-0'}`}>
+              {t.label}
+              {t.count ? <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${t.key === 'requests' && received.length ? 'bg-accent-solid text-white' : 'bg-surface-sunken text-text-1'}`}>{t.count}</span> : null}
+            </button>
           ))}
-        </dl>
+        </div>
 
-        {receivedPending.length > 0 && (
-          <section className="mb-8 rounded-2xl border border-accent/30 bg-accent-soft p-4 sm:p-5" aria-labelledby="req-h">
-            <h2 id="req-h" className="mb-3 text-[15px] font-semibold text-text-0">Requests waiting for you</h2>
-            <div className="grid gap-2.5">
-              {receivedPending.map((r) => (
-                <PersonRow key={r.id} email={otherEmail(r)} viewer={owner}>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={async () => {
-                        await acceptConnectionRequest(owner, otherEmail(r))
-                        refresh()
-                      }}
-                      className={`${actionBtn} bg-accent-solid text-white`}
-                    >
-                      Accept
-                    </button>
-                    <button
-                      onClick={async () => {
-                        await removeConnection(owner, otherEmail(r))
-                        refresh()
-                      }}
-                      className={`${actionBtn} border border-border-strong bg-surface text-text-1`}
-                    >
-                      Decline
-                    </button>
-                  </div>
-                </PersonRow>
-              ))}
-            </div>
-          </section>
+        {tab === 'network' && (
+          <>
+            {accepted.length > 0 && (
+              <div className="relative mb-5 max-w-sm">
+                <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-text-2"><IconSearch size={15} /></span>
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your connections…" aria-label="Search your connections" className="min-h-[42px] w-full rounded-xl border border-border bg-surface ps-10 pe-3 text-sm outline-none focus-visible:border-accent" />
+              </div>
+            )}
+            {accepted.length === 0 ? (
+              <Empty title="No connections yet" body="Connections here are real: people who accepted you, or whom you accepted. Check “People you may know”, or search for someone in your field." action={<button onClick={() => setTab('discover')} className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-accent-solid px-4 text-[13px] font-semibold text-white">See suggestions</button>} />
+            ) : shown.length === 0 ? (
+              <p className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-text-1">No one in your network matches that search.</p>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {shown.map((r) => (
+                  <PersonCard key={r.id} email={other(r)} viewer={owner}>
+                    <Link to={`/messages?with=${encodeURIComponent(other(r))}`} className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent-solid px-3 text-[13px] font-semibold text-white no-underline"><IconMessage size={15} /> Message</Link>
+                    <button onClick={async () => { if (window.confirm('Remove this connection?')) { await removeConnection(owner, other(r)); refresh() } }} className="min-h-[38px] rounded-xl border border-border px-3 text-[13px] font-semibold text-text-1 hover:bg-surface-sunken">Remove</button>
+                  </PersonCard>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
-        <section className="mb-8" aria-labelledby="conn-h">
-          <h2 id="conn-h" className="mb-3 text-[15px] font-semibold text-text-0">Your connections</h2>
-          {accepted.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border-strong bg-surface-sunken p-10 text-center text-sm leading-relaxed text-text-1">
-              <p className="mx-auto max-w-[44ch]">
-                No connections yet. Search for someone in your field, open their profile and choose Connect. Requests and acceptances here are real, never suggested contacts.
-              </p>
-            </div>
+        {tab === 'requests' && (
+          <div className="space-y-8">
+            <section aria-labelledby="in-h">
+              <h2 id="in-h" className="mb-3 text-sm font-bold text-text-0">Waiting for you ({received.length})</h2>
+              {received.length === 0 ? <Empty title="No requests waiting" body="When someone asks to connect, it shows up here." /> : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {received.map((r) => (
+                    <PersonCard key={r.id} email={other(r)} viewer={owner}>
+                      <button onClick={async () => { await acceptConnectionRequest(owner, other(r)); refresh() }} className="min-h-[38px] flex-1 rounded-xl bg-accent-solid px-3 text-[13px] font-semibold text-white">Accept</button>
+                      <button onClick={async () => { await removeConnection(owner, other(r)); refresh() }} className="min-h-[38px] flex-1 rounded-xl border border-border px-3 text-[13px] font-semibold text-text-1 hover:bg-surface-sunken">Decline</button>
+                    </PersonCard>
+                  ))}
+                </div>
+              )}
+            </section>
+            {sent.length > 0 && (
+              <section aria-labelledby="out-h">
+                <h2 id="out-h" className="mb-3 text-sm font-bold text-text-0">Sent, awaiting a reply ({sent.length})</h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {sent.map((r) => (
+                    <PersonCard key={r.id} email={other(r)} viewer={owner}>
+                      <span className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-xl bg-surface-sunken text-[13px] font-semibold text-text-1">Request sent</span>
+                      <button onClick={async () => { await removeConnection(owner, other(r)); refresh() }} className="min-h-[38px] rounded-xl border border-border px-3 text-[13px] font-semibold text-text-1 hover:bg-surface-sunken">Withdraw</button>
+                    </PersonCard>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+
+        {tab === 'discover' && (
+          suggestions.length === 0 ? (
+            <Empty title="No suggestions yet" body="Suggestions come from mutual connections and your city. They appear as your network and profile grow." />
           ) : (
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {accepted.map((r) => (
-                <PersonRow key={r.id} email={otherEmail(r)} viewer={owner} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {suggestions.length > 0 && (
-          <section className="mb-8" aria-labelledby="sug-h">
-            <h2 id="sug-h" className="text-[15px] font-semibold text-text-0">People you may know</h2>
-            <p className="mb-3 text-xs text-text-1">Suggested from mutual connections and your city. Never from popularity.</p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {suggestions.map((p) => (
-                <PersonRow key={p.email} email={p.email} viewer={owner} note={p.mutualEmails.length ? mutualLabel(p.mutualNames) : `Also in ${p.sameCity}`}>
-                  <button
-                    onClick={async () => {
-                      await sendConnectionRequest(owner, p.email)
-                      refresh()
-                    }}
-                    className={`${actionBtn} bg-accent-solid text-white`}
-                  >
-                    Connect
-                  </button>
-                </PersonRow>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {sentPending.length > 0 && (
-          <section aria-labelledby="pend-h">
-            <h2 id="pend-h" className="mb-3 text-[15px] font-semibold text-text-0">Waiting for a reply</h2>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {sentPending.map((r) => (
-                <PersonRow key={r.id} email={otherEmail(r)}>
-                  <span className="rounded-full bg-surface-sunken px-3 py-1 text-xs font-medium text-text-1">Request sent</span>
-                </PersonRow>
-              ))}
-            </div>
-          </section>
+            <>
+              <p className="mb-4 text-xs text-text-1">Suggested from mutual connections and your city. Never from popularity.</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {suggestions.map((p) => (
+                  <PersonCard key={p.email} email={p.email} viewer={owner} note={p.mutualEmails.length ? mutualLabel(p.mutualNames) : `Also in ${p.sameCity}`}>
+                    <button onClick={async () => { await sendConnectionRequest(owner, p.email); refresh() }} className="min-h-[38px] flex-1 rounded-xl bg-accent-solid px-3 text-[13px] font-semibold text-white">Connect</button>
+                  </PersonCard>
+                ))}
+              </div>
+            </>
+          )
         )}
       </div>
     </AppShell>
   )
 }
 
-function PersonRow({ email, children, viewer, note }: { email: string; children?: ReactNode; viewer?: string; note?: string }) {
+function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
+  return (
+    <div className="rounded-3xl border border-dashed border-border-strong bg-surface p-10 text-center">
+      <p className="text-sm font-bold text-text-0">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-text-1">{body}</p>
+      {action}
+    </div>
+  )
+}
+
+/** Profile-style card: cover band, overlapping avatar, name, headline, context line, actions. */
+function PersonCard({ email, viewer, note, children }: { email: string; viewer: string; note?: string; children?: ReactNode }) {
   const person = findAccountByEmail(email)
   const username = person && 'username' in person ? person.username : undefined
   const name = person?.legalName ?? email
-  const mutual = viewer && !note ? connectionsInCommon(viewer, email).sharedConnections : []
-  const sub = note ?? (mutual.length ? `${mutual.length} mutual ${mutual.length === 1 ? 'connection' : 'connections'}` : username ? `@${username}` : '')
+  const headline = person && 'headline' in person ? person.headline : undefined
+  const city = person && 'city' in person ? person.city : undefined
+  const mutual = !note ? connectionsInCommon(viewer, email).sharedConnections : []
+  const context = note ?? (mutual.length ? `${mutual.length} mutual ${mutual.length === 1 ? 'connection' : 'connections'}` : city ?? '')
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 transition-shadow hover:shadow-md">
-      <UserAvatar ownerEmail={email} name={name} size={48} />
-      <div className="min-w-0 flex-1 basis-[140px]">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="h-16 bg-gradient-to-r from-[#1565D8] to-[#0A2E8A]" aria-hidden="true" />
+      <div className="flex flex-1 flex-col px-4 pb-4">
+        <div className="-mt-8 mb-2 w-fit rounded-full ring-4 ring-[var(--surface)]">
+          <UserAvatar ownerEmail={email} name={name} size={64} />
+        </div>
         {username ? (
-          <Link to={`/profile/${username}`} className="block truncate text-[15px] font-semibold text-text-0 hover:text-accent">
-            {name}
-          </Link>
+          <Link to={`/profile/${username}`} className="truncate text-[15px] font-bold text-text-0 no-underline hover:text-accent">{name}</Link>
         ) : (
-          <span className="block truncate text-[15px] font-semibold text-text-0">{name}</span>
+          <span className="truncate text-[15px] font-bold text-text-0">{name}</span>
         )}
-        {sub && <span className="block truncate text-xs text-text-1">{sub}</span>}
+        <p className="mt-0.5 line-clamp-2 min-h-[2.4rem] text-[13px] leading-snug text-text-1">{headline ?? (username ? `@${username}` : '')}</p>
+        <p className="mt-1 h-4 truncate text-xs text-text-2">{context}</p>
+        <div className="mt-4 flex gap-2">{children}</div>
       </div>
-      {children}
-    </div>
+    </article>
   )
 }
