@@ -1,93 +1,93 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { AppShell } from '@/shared/ui/AppShell'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/shared/ui/Button'
 import { useAccount } from '@/app/AccountContext'
-import { ownerKey } from '@/app/activityStore'
+import { ownerKey, useActivitiesCacheVersion } from '@/app/activityStore'
 import { buildCvData } from '@/app/careerData'
+import { cvDetailsReady, useCvDetailsVersion } from '@/app/cvDetailsStore'
+import { ScaledPreview } from '../studio/ScaledPreview'
+import { StudioShell, TemplateRail } from '../studio/StudioShell'
 import { CV_TEMPLATES } from './cvTemplates'
 import { CvDetailsEditor } from './CvDetailsEditor'
-import { cvDetailsReady, useCvDetailsVersion } from '@/app/cvDetailsStore'
 
-/** §47.5 CV Template Library — real data-bound preview, never the Handoff's
- * illustrative persona. */
+/** Single-column layouts that parse cleanly through applicant tracking systems. */
+const ATS_SAFE = new Set(['executive', 'minimalist', 'creative', 'international-europass'])
+
+/** §47.5 CV Template Library: real data-bound previews, never an illustrative persona. */
 export function CVTemplatesPage() {
   const { template } = useParams<{ template: string }>()
   const navigate = useNavigate()
   const { account } = useAccount()
   useCvDetailsVersion()
+  useActivitiesCacheVersion()
   const cv = buildCvData(account)
   const [editorOpen, setEditorOpen] = useState(false)
 
-  const initialIndex = Math.max(0, CV_TEMPLATES.findIndex((t) => t.id === template))
-  const [index, setIndex] = useState(initialIndex === -1 ? 0 : initialIndex)
+  const found = CV_TEMPLATES.findIndex((t) => t.id === template)
+  const [index, setIndex] = useState(found === -1 ? 0 : found)
   const active = CV_TEMPLATES[index]
 
   return (
-    <AppShell>
-      <div className="mx-auto max-w-[1000px] px-4 py-8 sm:px-6">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-2">Career Engine · CV templates</div>
-        <h1 className="mb-5 text-2xl font-bold tracking-tight text-text-0">10 CV templates</h1>
-
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <select
-            value={index}
-            onChange={(e) => {
-              const i = Number(e.target.value)
-              setIndex(i)
-              navigate(`/career/cv/${CV_TEMPLATES[i].id}`, { replace: true })
-            }}
-            className="min-h-[40px] max-w-full rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-text-0"
-          >
-            {CV_TEMPLATES.map((t, i) => (
-              <option key={t.id} value={i}>
-                {i + 1}. {t.label}
-              </option>
-            ))}
-          </select>
-          <span className="text-xs text-text-1">{active.description}</span>
-          <Button variant="secondary" className="ms-auto" onClick={() => setEditorOpen((v) => !v)}>
-            {editorOpen ? 'Hide' : 'Edit'} CV details
+    <StudioShell
+      active="cv"
+      title="Your CV"
+      subtitle="Built from your recorded activity and verified records. Pick a layout and your content flows into it. Nothing is invented."
+      actions={
+        <>
+          <Button variant="secondary" onClick={() => setEditorOpen((v) => !v)} aria-expanded={editorOpen}>
+            {editorOpen ? 'Close editor' : 'Edit CV details'}
           </Button>
+          <Link to="/profile/me?tab=cv-portfolio" className="inline-flex min-h-[40px] items-center rounded-lg border border-border bg-surface px-3.5 text-[13px] font-semibold text-text-0 no-underline hover:bg-surface-sunken">
+            View on profile
+          </Link>
+        </>
+      }
+    >
+      {editorOpen && (
+        <div className="mb-6 rounded-2xl border border-border bg-surface p-5 shadow-sm">
+          {cvDetailsReady() ? <CvDetailsEditor ownerEmail={ownerKey(account)} onSaved={() => setEditorOpen(false)} /> : <p className="text-sm text-text-1">Loading your saved CV details…</p>}
         </div>
+      )}
 
-        {editorOpen && !cvDetailsReady() && <p className="mb-8 text-sm text-text-1">Loading your saved CV details…</p>}
-        {editorOpen && cvDetailsReady() && (
-          <div className="mb-8 rounded-xl border border-border bg-surface p-5">
-            <CvDetailsEditor
-              ownerEmail={ownerKey(account)}
-              onSaved={() => setEditorOpen(false)}
-            />
+      {!cv.hasContent && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border-strong bg-surface p-4">
+          <p className="max-w-2xl text-sm text-text-1">
+            <span className="font-semibold text-text-0">Your CV is waiting for evidence.</span> It fills itself from recorded activity. Record your first piece of work, or add education, certifications and languages in the editor.
+          </p>
+          <Link to="/home" className="inline-flex min-h-[40px] items-center rounded-lg bg-accent-solid px-4 text-[13px] font-semibold text-white no-underline">Record an activity</Link>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[210px_minmax(0,1fr)]">
+        <TemplateRail
+          items={CV_TEMPLATES}
+          activeId={active.id}
+          onPick={(t, i) => {
+            setIndex(i)
+            navigate(`/career/cv/${t.id}`, { replace: true })
+          }}
+          renderThumb={(t) => (
+            <ScaledPreview maxHeight={150}>
+              <t.Component cv={cv} />
+            </ScaledPreview>
+          )}
+        />
+
+        <section aria-label="Preview" className="min-w-0">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-bold text-text-0">{active.label}</h2>
+            {ATS_SAFE.has(active.id) && <span className="rounded-full bg-success-soft px-2.5 py-0.5 text-[11px] font-bold text-success">ATS-friendly</span>}
+            <span className="text-xs text-text-1">{active.description}</span>
           </div>
-        )}
-
-        {!cv.hasContent && (
-          <div className="mb-6 rounded-lg border border-warning bg-surface-sunken p-3 text-sm text-text-1">
-            This preview is bound to your real profile — it's mostly empty because nothing's been recorded yet.
-            Head to Home to record your first activity, or use "Edit CV details" above for education, certifications,
-            languages, and references.
+          <div className="rounded-3xl bg-surface-sunken p-3 sm:p-6">
+            <div className="mx-auto max-w-[794px] overflow-hidden rounded-lg bg-white shadow-xl ring-1 ring-black/5">
+              <ScaledPreview minRatio={1123 / 794}>
+                <active.Component cv={cv} />
+              </ScaledPreview>
+            </div>
           </div>
-        )}
-
-        <div className="mb-8 overflow-x-auto rounded-xl bg-surface-sunken p-3 sm:p-6">
-          <active.Component cv={cv} />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <InfoCard title="What every template shares" body="Clear hierarchy, quantified achievement bullets, and every field editable in place once wired to a real profile." />
-          <InfoCard title="ATS note" body="Executive, Minimalist, Creative and International templates are single-column and parse cleanly through applicant tracking systems." />
-          <InfoCard title="Source of content" body="Experience and skills pull from your recorded activities; education, certifications, languages, and references are entered directly, since they aren't derivable from activity records." />
-        </div>
+        </section>
       </div>
-    </AppShell>
-  )
-}
-
-function InfoCard({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="mb-1.5 font-semibold text-text-0">{title}</div>
-      <p className="text-xs leading-relaxed text-text-1">{body}</p>
-    </div>
+    </StudioShell>
   )
 }
