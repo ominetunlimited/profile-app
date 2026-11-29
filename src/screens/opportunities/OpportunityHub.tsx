@@ -70,14 +70,15 @@ export function OpportunityHub({ pinnedCluster, title }: { pinnedCluster?: Caree
     <AppShell>
       <div className="mx-auto max-w-[1180px] px-4 pb-16 pt-6 sm:px-8">
         <header className="mb-6">
-          <h1 className="text-[clamp(24px,3.4vw,34px)] font-bold leading-tight tracking-tight text-text-0">{title ?? 'Opportunity Hub'}</h1>
-          <p className="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-1">
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Opportunity</div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-text-0 sm:text-[28px]">{title ?? 'Opportunity Hub'}</h1>
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-text-1">
             Apply with your verified profile. Listings are ranked by how your recorded work fits, never by attention.
           </p>
         </header>
 
         <div className="grid gap-5 lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start">
-          <aside className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-4 lg:sticky lg:top-20" aria-label="Filters">
+          <aside className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 lg:sticky lg:top-20" aria-label="Filters">
             <div>
               <div className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-text-1">Type</div>
               <div className="flex flex-wrap gap-2">
@@ -123,7 +124,7 @@ export function OpportunityHub({ pinnedCluster, title }: { pinnedCluster?: Caree
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by title, skill, or organisation…"
                 aria-label="Search opportunities"
-                className="min-h-[48px] flex-1 rounded-xl border border-border-strong bg-surface px-4 text-[15px] outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30"
+                className="min-h-[46px] flex-1 rounded-xl border border-border bg-surface px-4 text-sm outline-none focus-visible:border-accent"
               />
             </div>
 
@@ -158,13 +159,13 @@ export function OpportunityHub({ pinnedCluster, title }: { pinnedCluster?: Caree
             )}
 
             {jobs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border-strong bg-surface-sunken p-12 text-center text-sm text-text-1">
+              <div className="rounded-3xl border border-dashed border-border-strong bg-surface p-12 text-center text-sm text-text-1">
                 No opportunities posted yet{query || minMatch > 0 || workTypes.size < WORK_TYPES.length ? ' matching your filters' : ''}.
               </div>
             ) : (
               <div className="flex flex-col gap-3">
                 {jobs.map(({ job, match }) => (
-                  <JobCard key={job.id} job={job} viewerAccount={account} viewerEmail={viewer} matchPct={match?.pct} />
+                  <JobCard key={job.id} job={job} viewerAccount={account} viewerEmail={viewer} matchPct={match?.pct} match={match} />
                 ))}
               </div>
             )}
