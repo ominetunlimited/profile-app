@@ -11,7 +11,7 @@ import { TrustScoreRing } from './TrustScoreRing'
 import { UserAvatar } from './UserAvatar'
 import { AttributionSection } from './AttributionSection'
 import { ActionBar } from './ActionBar'
-import { IconCheck, IconTool } from './icons'
+import { IconBadgeCheck, IconCheck, IconTool } from './icons'
 
 /**
  * §11.1 ActivityCard, unified — previously HomePage.tsx had its own
@@ -23,6 +23,15 @@ import { IconCheck, IconTool } from './icons'
  * from — same reactions, same comments, same author resolution, same
  * self-tag affordance, everywhere an ActivityRecord appears.
  */
+function timeAgo(iso: string): string {
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))
+  if (sec < 60) return 'just now'
+  if (sec < 3600) return `${Math.floor(sec / 60)}m ago`
+  if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`
+  if (sec < 604800) return `${Math.floor(sec / 86400)}d ago`
+  return new Date(iso).toLocaleDateString()
+}
+
 export function ActivityCard({ activity, viewerAccount, viewerEmail }: { activity: ActivityRecord; viewerAccount: Account | null; viewerEmail: string }) {
   const author = findAccountByEmail(activity.ownerEmail)
   const authorName = author?.legalName ?? activity.organisation ?? 'Unknown'
@@ -45,38 +54,37 @@ export function ActivityCard({ activity, viewerAccount, viewerEmail }: { activit
     )
 
   return (
-    <article className="ds-card-hover rounded-xl border border-border bg-surface p-4">
-      <div className="mb-2 flex items-center gap-2">
+    <article className="ds-card-hover rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <div className="mb-3 flex items-start gap-3">
         <AuthorLink className="flex-none">
-          <UserAvatar ownerEmail={activity.ownerEmail} name={authorName} size={36} />
+          <UserAvatar ownerEmail={activity.ownerEmail} name={authorName} size={44} />
         </AuthorLink>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <AuthorLink className="truncate text-sm font-semibold text-text-0 hover:text-accent">{authorName}</AuthorLink>
-            {author?.accountType === 'individual' && (
-              <span className="rounded-full border border-trust px-1.5 py-0.5 text-[9.5px] font-medium capitalize text-trust">{author.pathway}</span>
-            )}
-            <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] text-text-2">{activity.type}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <AuthorLink className="truncate text-[15px] font-bold text-text-0 no-underline hover:text-accent">{authorName}</AuthorLink>
+            {authorTrust.total > 0 && <IconBadgeCheck size={15} className="flex-none text-trust" />}
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-text-2">
-            {authorUsername && <span>@{authorUsername}</span>}
-            <span>·</span>
-            <span>{new Date(activity.createdAt).toLocaleDateString()}</span>
+          <div className="mt-0.5 truncate text-xs text-text-1">
+            {author && 'headline' in author && author.headline ? author.headline : authorUsername ? `@${authorUsername}` : ''}
           </div>
+          <div className="mt-0.5 text-[11px] text-text-2">{timeAgo(activity.createdAt)}</div>
         </div>
-        {authorTrust.total > 0 && <TrustScoreRing trust={authorTrust} size={28} />}
+        <div className="flex flex-none items-center gap-2">
+          <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[10.5px] font-bold capitalize text-accent">{activity.type.replace(/_/g, ' ')}</span>
+          {authorTrust.total > 0 && <TrustScoreRing trust={authorTrust} size={32} />}
+        </div>
       </div>
 
-      <Link to={`/activity/${activity.id}`} className="mb-1 block font-semibold text-text-0 hover:text-accent">
+      <Link to={`/activity/${activity.id}`} className="mb-1 block text-[16px] font-bold leading-snug text-text-0 no-underline hover:text-accent">
         {activity.title}
       </Link>
-      {activity.description && <p className="mb-2 text-sm text-text-1">{activity.description}</p>}
-      {activity.role && <p className="mb-2 text-xs text-text-2">Role: {activity.role}{activity.location ? ` · ${activity.location}` : ''}</p>}
+      {activity.description && <p className="mb-2 text-sm leading-relaxed text-text-1">{activity.description}</p>}
+      {activity.role && <p className="mb-2.5 text-xs text-text-2">Role: {activity.role}{activity.location ? ` · ${activity.location}` : ''}</p>}
       <MediaGallery activityId={activity.id} />
       {activity.skills.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {activity.skills.map((s) => (
-            <span key={s} className="rounded-full border border-border px-2 py-0.5 text-[10.5px] text-text-1">
+            <span key={s} className="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent">
               {s}
             </span>
           ))}
@@ -91,13 +99,13 @@ export function ActivityCard({ activity, viewerAccount, viewerEmail }: { activit
                 key={t}
                 to={`/tool/${resolved.id}`}
                 title={resolved.provider ? `Used — made by ${resolved.provider.name}` : 'Used'}
-                className="rounded-full border border-border px-2 py-0.5 text-[10.5px] text-text-1 hover:border-accent hover:text-accent"
+                className="rounded-full bg-surface-sunken px-2.5 py-1 text-[11px] font-medium text-text-1 no-underline hover:text-accent"
               >
                 <IconTool size={12} className="inline-block align-[-1.5px]" /> {resolved.canonicalName}
                 {resolved.provider ? ` · ${resolved.provider.name}` : ''}
               </Link>
             ) : (
-              <span key={t} className="rounded-full border border-dashed border-border px-2 py-0.5 text-[10.5px] text-text-2">
+              <span key={t} className="rounded-full bg-surface-sunken px-2.5 py-1 text-[11px] text-text-2">
                 <IconTool size={12} className="inline-block align-[-1.5px]" /> {t}
               </span>
             )
