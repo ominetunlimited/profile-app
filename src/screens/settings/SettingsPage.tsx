@@ -43,6 +43,14 @@ const INDIVIDUAL_ONLY_TABS = [
   ['mentorship', 'Mentorship', MentorshipTab],
 ] as const
 
+/** Left-nav grouping only; every tab key still resolves exactly as before. */
+const GROUPS = [
+  { label: 'Account', keys: ['profile', 'organisation', 'privacy', 'notifications', 'security'] },
+  { label: 'Career', keys: ['cv-export', 'career-journey', 'mentorship', 'ai-assistant'] },
+  { label: 'Money', keys: ['commerce', 'premium'] },
+  { label: 'General', keys: ['language', 'accessibility', 'data-rights'] },
+]
+
 const ORG_EXTRA_TABS = [['organisation', 'Organisation', OrganisationTab]] as const
 
 /** §25 Settings — the full SETTINGS_TABS structure, plus §25.2 for organisations. */
@@ -63,8 +71,9 @@ export function SettingsPage() {
     <AppShell>
       <div className="mx-auto max-w-[1080px] px-4 pb-16 pt-6 sm:px-8">
         <header className="mb-6">
-          <h1 className="text-[clamp(24px,3.4vw,34px)] font-bold leading-tight tracking-tight text-text-0">Settings &amp; Privacy</h1>
-          <p className="mt-1.5 max-w-[60ch] text-[14px] leading-relaxed text-text-1">You decide what is public, who can reach you and how your data is used.</p>
+          <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Account</div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-text-0 sm:text-[28px]">Settings &amp; Privacy</h1>
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-text-1">You decide what is public, who can reach you and how your data is used.</p>
         </header>
 
         <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:hidden" role="tablist" aria-label="Settings sections">
@@ -83,20 +92,29 @@ export function SettingsPage() {
           ))}
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-[230px_minmax(0,1fr)] sm:items-start">
-          <nav aria-label="Settings sections" className="hidden flex-col gap-0.5 rounded-2xl border border-border bg-surface p-2 sm:sticky sm:top-20 sm:flex">
-            {tabs.map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => choose(key)}
-                aria-current={active === key ? 'page' : undefined}
-                className={`relative min-h-[42px] rounded-xl px-3.5 py-2 text-left text-[14px] ${
-                  active === key ? 'bg-accent-soft font-semibold text-accent' : 'text-text-1 hover:bg-surface-sunken'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="grid gap-6 sm:grid-cols-[240px_minmax(0,1fr)] sm:items-start">
+          <nav aria-label="Settings sections" className="hidden flex-col gap-3 rounded-2xl border border-border bg-surface p-3 shadow-sm sm:sticky sm:top-20 sm:flex">
+            {GROUPS.map((g) => {
+              const items = tabs.filter(([k]) => g.keys.includes(k))
+              if (items.length === 0) return null
+              return (
+                <div key={g.label}>
+                  <div className="mb-1 px-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-text-2">{g.label}</div>
+                  {items.map(([key, label]) => (
+                    <button
+                      key={key}
+                      onClick={() => choose(key)}
+                      aria-current={active === key ? 'page' : undefined}
+                      className={`relative flex min-h-[40px] w-full items-center rounded-xl px-3 py-2 text-left text-[13.5px] transition-colors ${
+                        active === key ? 'bg-accent-solid font-semibold text-white shadow-sm' : 'text-text-1 hover:bg-surface-sunken hover:text-text-0'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )
+            })}
           </nav>
           <div className="flex min-w-0 flex-col gap-4">
             <ActiveComponent />

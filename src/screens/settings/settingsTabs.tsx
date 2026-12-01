@@ -47,13 +47,13 @@ function Toggle({
     else setUncontrolled((v) => !v)
   }
   return (
-    <label className="flex min-h-[56px] items-center justify-between gap-4 border-b border-border py-3.5 last:border-0">
+    <label className="flex min-h-[60px] items-center justify-between gap-6 border-b border-border py-4 last:border-0">
       <span>
-        <span className="block text-[14.5px] text-text-0">
+        <span className="block text-[14.5px] font-semibold text-text-0">
           {label}
           {soon && <span className="ms-2 rounded-full border border-border-strong px-2 py-0.5 text-[10.5px] font-medium text-text-2">Coming soon</span>}
         </span>
-        {hint && <span className="block text-xs text-text-1">{hint}</span>}
+        {hint && <span className="mt-0.5 block max-w-[52ch] text-[12.5px] leading-relaxed text-text-1">{hint}</span>}
       </span>
       <button
         type="button"
@@ -62,9 +62,9 @@ function Toggle({
         aria-disabled={soon || undefined}
         disabled={soon}
         onClick={toggle}
-        className={`h-7 w-12 flex-none rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${soon ? 'cursor-not-allowed opacity-50' : ''} ${on ? 'bg-accent' : 'bg-border-strong'}`}
+        className={`h-[26px] w-[46px] flex-none rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${soon ? 'cursor-not-allowed opacity-50' : ''} ${on ? 'bg-accent-solid' : 'bg-border-strong'}`}
       >
-        <span className={`block h-6 w-6 translate-x-0.5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[22px]' : ''}`} />
+        <span className={`block h-[22px] w-[22px] translate-x-0.5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[22px]' : ''}`} />
       </button>
     </label>
   )
@@ -72,8 +72,8 @@ function Toggle({
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5">
-      <h2 className="mb-2 text-[16px] font-semibold tracking-tight text-text-0">{title}</h2>
+    <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+      <h2 className="mb-3 border-b border-border pb-3 text-[17px] font-bold tracking-tight text-text-0">{title}</h2>
       <div>{children}</div>
     </div>
   )
@@ -115,7 +115,7 @@ export function ProfileTab() {
 
   return (
     <Section title="Profile">
-      <div className="flex flex-col gap-3 pt-2">
+      <div className="flex flex-col gap-4 pt-2">
         <ImageUploadField
           label="Cover image"
           value={media.coverDataUrl}
@@ -137,12 +137,14 @@ export function ProfileTab() {
           }}
         />
         {photoError && <p role="alert" className="text-xs text-danger">{photoError}</p>}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Full name">
           <TextInput value={form.legalName} onChange={(e) => setForm((f) => ({ ...f, legalName: e.target.value }))} />
         </Field>
         <Field label="Headline">
           <TextInput value={form.headline} onChange={(e) => setForm((f) => ({ ...f, headline: e.target.value }))} placeholder="e.g. Structural Engineer" />
         </Field>
+        </div>
         <Field label="Phone" hint="Optional — auto-populates your CV header.">
           <TextInput value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+234 800 000 0000" />
         </Field>

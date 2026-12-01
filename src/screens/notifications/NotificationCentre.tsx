@@ -97,11 +97,12 @@ export function NotificationCentre() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-[820px] px-4 pb-16 pt-6 sm:px-8">
+      <div className="mx-auto max-w-[900px] px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
         <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-[clamp(24px,3.4vw,34px)] font-bold leading-tight tracking-tight text-text-0">Notifications</h1>
-            <p className="mt-1 text-[14px] text-text-1" role="status" aria-live="polite">
+            <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Inbox</div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-text-0 sm:text-[28px]">Notifications</h1>
+            <p className="mt-1 text-sm text-text-1" role="status" aria-live="polite">
               {unreadTotal > 0 ? `${unreadTotal} unread` : 'You are all caught up'}
             </p>
           </div>
@@ -141,7 +142,7 @@ export function NotificationCentre() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border-strong bg-surface-sunken p-12 text-center text-sm leading-relaxed text-text-1">
+          <div className="rounded-3xl border border-dashed border-border-strong bg-surface p-12 text-center text-sm leading-relaxed text-text-1">
             <p className="mx-auto max-w-[44ch]">Nothing here yet. Notifications appear as people react, comment, message, follow or connect with you.</p>
           </div>
         ) : (
