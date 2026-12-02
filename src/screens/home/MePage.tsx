@@ -21,6 +21,7 @@ export function MePage() {
   useJobsCacheVersion()
   const overview = useOverview(account)
   const { hash } = useLocation()
+  const isIndividual = account?.accountType === 'individual'
 
   useEffect(() => {
     if (!hash) return
@@ -36,17 +37,19 @@ export function MePage() {
           <h1 className="font-heading text-2xl font-extrabold tracking-tight text-text-0">Your overview</h1>
           <p className="mt-1 max-w-[60ch] text-sm text-text-1">Where your evidence, verification and matches stand. Built from your real records, never from attention.</p>
         </header>
-        <StatTiles o={overview} />
+        {isIndividual && <StatTiles o={overview} />}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-4">
             <TrustProfileCard o={overview} />
             <VerificationCard o={overview} />
           </div>
-          <div className="space-y-4">
-            <TopMatchesCard o={overview} />
-            <WhoViewedCard o={overview} />
-            <CopilotCard o={overview} />
-          </div>
+          {isIndividual && (
+            <div className="space-y-4">
+              <TopMatchesCard o={overview} />
+              <WhoViewedCard o={overview} />
+              <CopilotCard o={overview} />
+            </div>
+          )}
         </div>
       </div>
     </AppShell>

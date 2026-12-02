@@ -48,15 +48,20 @@ export function AccountMenu({ onClose, onSignOut, displayName }: { onClose: () =
     }
   }, [onClose])
 
+  const trustItem = { key: 'trust', label: 'Trust profile', meta: trust.total > 0 ? `${trust.total} · ${trust.tier.label}` : 'Not started', to: '/me#trust', Icon: IconMedal }
+  const verifyItem = { key: 'verification', label: 'Verification status', meta: verifications.length > 0 ? `${verifiedCount} of ${verifications.length}` : 'None yet', to: '/me#verification', Icon: IconBadgeCheck }
+  // Top matches, profile viewers and Copilot are built on an individual's recorded skills, so organisations get the two that apply to them.
   const insights: { key: string; label: string; meta: string; to: string; Icon: ComponentType<IconProps> }[] = isIndividual
     ? [
-        { key: 'trust', label: 'Trust profile', meta: trust.total > 0 ? `${trust.total} · ${trust.tier.label}` : 'Not started', to: '/me#trust', Icon: IconMedal },
-        { key: 'verification', label: 'Verification status', meta: verifications.length > 0 ? `${verifiedCount} of ${verifications.length}` : 'None yet', to: '/me#verification', Icon: IconBadgeCheck },
+        trustItem,
+        verifyItem,
         { key: 'matches', label: 'Top matches', meta: matchedOpportunities.length > 0 ? String(matchedOpportunities.length) : 'None yet', to: '/me#matches', Icon: IconBriefcase },
         { key: 'viewers', label: 'Who viewed your profile', meta: '', to: '/me#viewers', Icon: IconSearch },
         { key: 'copilot', label: 'Copilot', meta: 'PROFILE Advisor', to: '/career/advisor', Icon: IconZap },
       ]
-    : []
+    : account?.accountType === 'organisation'
+      ? [trustItem, verifyItem]
+      : []
 
   const row = 'flex min-h-[48px] items-center gap-3 rounded-xl px-3 py-2 text-sm text-text-0 no-underline hover:bg-surface-sunken focus-visible:bg-surface-sunken'
 
