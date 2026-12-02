@@ -7,10 +7,11 @@ import { ownerKey } from '@/app/activityStore'
 import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { onNotificationsChange, unreadCount } from '@/app/notificationStore'
 import { onChatChange, setChatUser, unreadTotal } from '@/app/messageStore'
-import { bottomTabs, hamburgerGroups, profileDrawerItems, topNavItems } from '@/app/navConfig'
+import { bottomTabs, hamburgerGroups, topNavItems } from '@/app/navConfig'
 import { ProfileLogo } from '@/shared/ui/ProfileLogo'
 import { LanguagePicker } from './LanguagePicker'
 import { NavRail } from './NavRail'
+import { AccountMenu } from './AccountMenu'
 import { IconBell, IconBriefcase, IconClose, IconDocument, IconHandshake, IconHome, IconMenu, IconMessage, IconPlus, IconSearch, type IconProps } from './icons'
 import type { ComponentType } from 'react'
 
@@ -56,7 +57,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const displayName = account?.accountType === 'individual' ? account.legalName : account?.accountType === 'organisation' ? account.legalName : staffRole ? 'Staff' : 'Guest'
   const owner = account ? ownerKey(account) : ''
 
-  const drawerItems = profileDrawerItems({ account, staffRole })
   const groups = hamburgerGroups({ account, staffRole })
   const tabs = bottomTabs({ account, staffRole })
   const topItems = topNavItems({ account, staffRole })
@@ -142,24 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <UserAvatar ownerEmail={owner} name={displayName} size={36} />
               </button>
-              {menuOpen && (
-                <div role="menu" className="absolute end-0 top-11 w-56 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
-                  <div className="px-2.5 py-2 text-xs text-text-2">{displayName}</div>
-                  {drawerItems.map((item) => (
-                    <Link key={item.key} to={item.to} onClick={() => setMenuOpen(false)} role="menuitem" className="block rounded-lg px-2.5 py-2 text-sm text-text-0 hover:bg-surface-sunken">
-                      {item.label}
-                    </Link>
-                  ))}
-                  {(account || staffRole) && (
-                    <>
-                      <div className="my-1 h-px bg-border" />
-                      <button role="menuitem" onClick={signOut} className="block w-full rounded-lg px-2.5 py-2 text-left text-sm text-danger hover:bg-surface-sunken">
-                        Sign out
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
+              {menuOpen && <AccountMenu displayName={displayName} onClose={() => setMenuOpen(false)} onSignOut={signOut} />}
             </div>
           </div>
         </div>

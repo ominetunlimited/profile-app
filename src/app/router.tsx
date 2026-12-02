@@ -28,6 +28,7 @@ import { OpportunityHub } from '@/screens/opportunities/OpportunityHub'
 import { MessagingCommunities } from '@/screens/messaging/MessagingCommunities'
 import { CommunityDetail } from '@/screens/communities/CommunityDetail'
 import { DisputeAppeal } from '@/screens/disputes/DisputeAppeal'
+import { MePage } from '@/screens/home/MePage'
 import { LearningPage } from '@/screens/learning/LearningPage'
 import { CoverLetterPage } from '@/screens/career/coverletter/CoverLetterPage'
 import { AdvisorCreatorHub } from '@/screens/career/advisor/AdvisorCreatorHub'
@@ -122,6 +123,12 @@ function elementFor(route: RouteEntry): ReactElement {
       return (
         <RequireAuthenticated>
           <OnboardingPage />
+        </RequireAuthenticated>
+      )
+    case '/me':
+      return (
+        <RequireAuthenticated>
+          <MePage />
         </RequireAuthenticated>
       )
     case '/home':
