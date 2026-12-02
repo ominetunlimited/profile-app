@@ -8,7 +8,7 @@ import type { ButtonHTMLAttributes } from 'react'
  *   dark       — Royal Blue #162660, Off-White text (strong brand surface)
  *   verify     — Gold #D4AF37, Royal text (verification action)
  *   success    — Green #2BC48A, Royal text
- *   secondary  — Powder Blue #D0E6FD, Royal text
+ *   secondary  — Powder Blue, Royal text (light); raised charcoal surface, light text (dark)
  *   ghost      — transparent, inherits text colour
  */
 type Variant = 'primary' | 'dark' | 'verify' | 'success' | 'secondary' | 'ghost'
@@ -23,7 +23,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
   // Success — Green fill, Royal text (6.33:1).
   success: 'bg-profile-green text-profile-royal hover:opacity-90 disabled:bg-surface-sunken disabled:text-text-2 disabled:cursor-not-allowed',
   // Secondary — Powder Blue fill, Royal text.
-  secondary: 'bg-profile-powder text-profile-royal border border-border-strong hover:opacity-90 disabled:bg-surface-sunken disabled:text-text-2 disabled:cursor-not-allowed',
+  secondary: 'bg-profile-powder text-profile-royal border border-border-strong dark:bg-surface-secondary dark:text-text-0 hover:opacity-90 disabled:bg-surface-sunken disabled:text-text-2 disabled:cursor-not-allowed',
   ghost: 'bg-transparent text-text-1 hover:text-text-0',
 }
 
