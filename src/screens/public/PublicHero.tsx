@@ -4,8 +4,7 @@ import { PublicFooter } from '@/shared/ui/PublicFooter'
 import { useLanguage } from '@/app/LanguageContext'
 import { TrustScoreRing } from '@/shared/ui/TrustScoreRing'
 import { ProfileBackground } from '@/shared/ui/profile/ProfileBackground'
-import { IconArrowRight, IconBadgeCheck, IconCheck, IconShieldCheck, IconTrendingUp, IconZap } from '@/shared/ui/icons'
-import { ProfileLogo } from '@/shared/ui/ProfileLogo'
+import { IconArrowRight, IconZap } from '@/shared/ui/icons'
 import { ProfileSeal } from '@/shared/ui/profile/ProfileSeal'
 import { TRUST_TIERS, type TrustScoreResult } from '@/app/trustScore'
 
@@ -35,8 +34,14 @@ const ILLUSTRATIVE_TRUST_SCORE: TrustScoreResult = {
   lastCalculated: new Date(0).toISOString(),
 }
 
-const LOOP_STEPS = ['Learning', 'Identity', 'Evidence', 'Verification', 'Trust', 'Opportunity', 'Growth', 'Prosperity']
-const LOOP_PILL = ['bg-surface-secondary text-accent', 'bg-gold-soft text-gold', 'bg-surface-sunken text-text-1']
+const PATH_NODES = [
+  { glyph: '1', label: 'Identity', bg: 'var(--surface)', edge: 'var(--border-strong)', ink: 'var(--text-0)', size: 38, pulse: false },
+  { glyph: '2', label: 'Evidence', bg: 'var(--accent-soft)', edge: 'var(--accent)', ink: 'var(--accent)', size: 38, pulse: false },
+  { glyph: '✓', label: 'Verification', bg: 'var(--trust-soft)', edge: 'var(--trust)', ink: 'var(--trust)', size: 44, pulse: false },
+  { glyph: '★', label: 'Trust', bg: 'var(--trust)', edge: 'var(--trust)', ink: '#04222B', size: 44, pulse: true },
+  { glyph: '→', label: 'Opportunity', bg: 'var(--gold-soft)', edge: 'var(--gold)', ink: 'var(--gold)', size: 38, pulse: false },
+  { glyph: '↑', label: 'Growth', bg: 'var(--coral-soft)', edge: 'var(--coral)', ink: 'var(--coral)', size: 38, pulse: false },
+]
 
 const LOOP_TONES = ['bg-accent-soft text-accent', 'bg-trust-soft text-trust', 'bg-gold-soft text-gold', 'bg-coral-soft text-coral']
 
@@ -66,91 +71,48 @@ export function PublicHero() {
     <div className="min-h-screen bg-bg">
       <PublicHeader />
 
-      <section className="relative overflow-hidden px-4 py-12 sm:px-8 lg:flex lg:min-h-[78vh] lg:items-center lg:py-16">
+      <section className="relative overflow-hidden px-4 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
         <ProfileBackground className="absolute inset-0" />
-        <div className="relative mx-auto grid w-full max-w-[1180px] grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-[minmax(0,1fr)_460px]">
-          <div className="min-w-0">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-surface-secondary px-3 py-1.5">
-              <IconZap size={12} className="text-accent" aria-hidden />
-              <span className="text-xs font-bold uppercase tracking-wide text-accent">{t('hero.tag')}</span>
-            </div>
-            <div className="mb-6">
-              <ProfileLogo variant="primary" priority className="h-auto w-[190px] sm:w-[240px]" />
-            </div>
-            <h1 className="text-balance text-[clamp(36px,5.6vw,60px)] font-black leading-[1.06] tracking-tight text-text-0">
-              {headLead}
-              <span className="text-accent"> {headTail}</span>
-            </h1>
-            <p className="mt-5 max-w-[54ch] text-[clamp(16px,1.5vw,18px)] leading-relaxed text-text-1">{t('hero.subhead')}</p>
-
-            <ol aria-label="From learning to prosperity" className="mt-6 flex flex-wrap gap-y-2">
-              {LOOP_STEPS.map((step, i) => (
-                <li key={step} className="flex items-center gap-1 text-xs font-semibold text-text-2">
-                  <span className={`rounded-full px-2.5 py-1 ${LOOP_PILL[i % 3]}`}>{step}</span>
-                  {i < LOOP_STEPS.length - 1 && <span aria-hidden className="mx-0.5 text-border-strong">→</span>}
-                </li>
-              ))}
-            </ol>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/auth?mode=signup"
-                className="inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-accent-solid px-6 text-base font-bold text-white shadow-md transition hover:shadow-xl"
-              >
-                {t('hero.cta.primary')}
-                <IconArrowRight size={18} aria-hidden />
-              </Link>
-              <a
-                href="#story"
-                className="inline-flex min-h-[52px] items-center gap-2 rounded-2xl border border-border-strong px-6 text-base font-bold text-text-0 transition hover:bg-surface-sunken"
-              >
-                {t('hero.cta.secondary')}
-              </a>
-            </div>
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 22% 18%, var(--accent-soft), transparent 55%), radial-gradient(circle at 82% 8%, var(--trust-soft), transparent 50%)' }} />
+        <div className="relative mx-auto flex max-w-[900px] flex-col items-center gap-[18px] text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-[11.5px] font-medium text-text-1">
+            <IconZap size={12} className="text-accent" aria-hidden />
+            {t('hero.tag')}
+          </span>
+          <h1 className="text-balance font-heading text-[clamp(34px,6.4vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-text-0">
+            {headLead}
+            <span className="text-accent"> {headTail}</span>
+          </h1>
+          <p className="max-w-[62ch] text-pretty text-[clamp(15px,1.6vw,18px)] leading-relaxed text-text-1">{t('hero.subhead')}</p>
+          <div className="mt-1.5 flex flex-wrap justify-center gap-3">
+            <Link to="/auth?mode=signup" className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-accent-solid px-[22px] text-[15px] font-semibold text-white shadow-lg transition hover:opacity-90">
+              {t('hero.cta.primary')}
+              <IconArrowRight size={17} aria-hidden />
+            </Link>
+            <a href="#story" className="inline-flex h-12 items-center rounded-[10px] border border-border-strong bg-surface px-5 text-[15px] font-semibold text-text-0 transition hover:bg-surface-sunken">
+              {t('hero.cta.secondary')}
+            </a>
           </div>
 
-          <aside aria-label="Illustrative preview, not live data" className="relative hidden h-[470px] lg:block">
-            <div className="absolute inset-x-0 top-[92px] rounded-3xl border border-border bg-surface p-5 shadow-xl">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-[10.5px] font-bold uppercase tracking-widest text-text-2">Illustrative profile</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent-solid px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                  <IconBadgeCheck size={12} aria-hidden /> Verified
+          <ol aria-label="From identity to growth" className="mt-8 flex w-full max-w-[760px] items-start justify-center">
+            {PATH_NODES.map((n, i) => (
+              <li key={n.label} className={`flex items-start ${i === 0 || i === PATH_NODES.length - 1 ? '' : 'flex-1'}`}>
+                <span className="flex flex-none flex-col items-center gap-2">
+                  <span
+                    className={`flex items-center justify-center rounded-full border-2 text-[13px] font-bold ${n.pulse ? 'profile-path-pulse' : ''}`}
+                    style={{ width: `clamp(${n.size - 8}px, 8.5vw, ${n.size}px)`, height: `clamp(${n.size - 8}px, 8.5vw, ${n.size}px)`, background: n.bg, borderColor: n.edge, color: n.ink }}
+                    aria-hidden
+                  >
+                    {n.glyph}
+                  </span>
+                  <span className="whitespace-nowrap text-[9.5px] font-semibold text-text-1 sm:text-[10.5px]">{n.label}</span>
                 </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-[var(--profile-royal)] text-lg font-bold text-white">AO</span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[17px] font-bold text-text-0">Amara Okafor</div>
-                  <div className="text-sm text-text-1">Policy researcher, Abuja</div>
-                </div>
-                <TrustScoreRing trust={ILLUSTRATIVE_TRUST_SCORE} size={56} />
-              </div>
-              <ul className="mt-4 space-y-2">
-                {['Degree confirmed by the institution', 'Role confirmed by the employer', 'Project evidence attached'].map((row) => (
-                  <li key={row} className="flex items-center gap-2.5 rounded-xl bg-surface-sunken px-3 py-2.5 text-[13px] font-medium text-text-0">
-                    <IconCheck size={15} className="flex-none text-accent" aria-hidden />
-                    {row}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {['Policy analysis', 'Housing', 'Field research'].map((k) => (
-                  <span key={k} className="rounded-full bg-surface-secondary px-2.5 py-1 text-[11px] font-semibold text-accent">{k}</span>
-                ))}
-              </div>
-            </div>
-            <div className="absolute -right-3 top-0 w-[250px] rounded-2xl border border-border bg-surface p-3.5 shadow-lg">
-              <div className="flex items-center gap-2 text-[11px] font-bold text-text-0">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-surface-secondary text-accent"><IconTrendingUp size={13} aria-hidden /></span>
-                Recruiter alert
-              </div>
-              <p className="mt-1.5 text-[11.5px] leading-snug text-text-1">A recruiter viewed your profile and matched it to an open role.</p>
-            </div>
-            <div className="absolute -left-4 bottom-4 rounded-2xl bg-[var(--profile-royal)] px-4 py-3 text-white shadow-lg">
-              <div className="flex items-center gap-2 text-[12px] font-bold"><IconShieldCheck size={15} aria-hidden /> Credential verified</div>
-              <div className="mt-0.5 text-[11px] text-white/75">Confirmed by the issuing institution</div>
-            </div>
-          </aside>
+                {i < PATH_NODES.length - 1 && (
+                  <span aria-hidden className="mx-1 mt-[15px] h-0.5 min-w-[4px] flex-1 rounded-full sm:mx-1.5 sm:mt-[19px] sm:min-w-[10px]" style={{ background: `linear-gradient(90deg, ${n.edge}, ${PATH_NODES[i + 1].edge})` }} />
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

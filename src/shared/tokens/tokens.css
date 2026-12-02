@@ -440,3 +440,7 @@ h1, h2, h3 {
 .profile-logo-for-dark { display: none; }
 .dark .profile-logo-for-light { display: none; }
 .dark .profile-logo-for-dark { display: inline-block; }
+
+@keyframes profile-path-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.profile-path-pulse { animation: profile-path-pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .profile-path-pulse { animation: none; } }
