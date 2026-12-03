@@ -23,7 +23,7 @@ import {
 } from '@/app/communityStore'
 import { Field, SelectInput, TextInput } from '@/shared/ui/Field'
 import { Button } from '@/shared/ui/Button'
-import { CommunityAvatar } from './CommunityAvatar'
+import { CommunityAvatar, useCommunityImage } from './CommunityAvatar'
 
 /** The real directory: communities/groups people have actually created, with
  * server-enforced join rules (public → join, private → request, invite-only →
@@ -36,6 +36,7 @@ export function CommunityDirectory() {
   const [query, setQuery] = useState('')
   const [type, setType] = useState<GroupType | 'all'>('all')
   const [kind, setKind] = useState<'all' | 'community' | 'group'>('all')
+  const [tab, setTab] = useState<'discover' | 'mine'>('discover')
   const [creating, setCreating] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -66,41 +67,44 @@ export function CommunityDirectory() {
     const membership = membershipOf(c.id, owner)
     const requested = pendingRequestFor(c.id, owner)
     const stats = countsFor(c.id)
+    const actionBase = 'mt-4 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl px-3 text-sm font-semibold'
     return (
-      <div key={c.id} className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4">
-        <CommunityAvatar community={c} size={44} />
-        <div className="min-w-0 flex-1">
-          <Link to={`/communities/${c.slug}`} className="font-semibold text-text-0 hover:text-accent">
+      <article key={c.id} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition hover:border-border-strong">
+        <CoverBand community={c} />
+        <div className="flex flex-1 flex-col px-4 pb-4">
+          <div className="-mt-7 mb-2 flex items-end justify-between">
+            <span className="rounded-2xl border-4 border-surface bg-surface"><CommunityAvatar community={c} size={52} /></span>
+            <div className="flex flex-wrap justify-end gap-1.5 pb-1">
+              {c.privacy !== 'public' && <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-text-1">{c.privacy === 'private' ? 'Private' : 'Invite-only'}</span>}
+              {role && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold capitalize text-accent">{role}</span>}
+            </div>
+          </div>
+          <Link to={`/communities/${c.slug}`} className="font-heading text-[15px] font-bold leading-snug text-text-0 no-underline hover:text-accent">
             {c.name}
           </Link>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-2">
-            <span>{c.type}</span>·<span>{c.kind === 'group' ? 'Group' : 'Community'}</span>·
-            <span>
-              {stats.members} member{stats.members === 1 ? '' : 's'}
-            </span>
-            {c.privacy !== 'public' && <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px]">{c.privacy === 'private' ? 'Private' : 'Invite-only'}</span>}
-            {role && <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold capitalize text-accent">{role}</span>}
+          <div className="mt-1 text-xs text-text-2">
+            {c.type} · {c.kind === 'group' ? 'Group' : 'Community'} · {stats.members} member{stats.members === 1 ? '' : 's'}
           </div>
-          {c.description && <p className="mt-1 line-clamp-2 text-sm text-text-1">{c.description}</p>}
+          {c.description && <p className="mt-2 line-clamp-3 text-sm text-text-1">{c.description}</p>}
+          <div className="mt-auto">
+            {role ? (
+              <Link to={`/communities/${c.slug}`} className={`${actionBase} border border-border-strong bg-surface text-text-0 no-underline hover:bg-surface-sunken`}>
+                Open
+              </Link>
+            ) : membership?.status === 'banned' ? null : requested ? (
+              <span className={`${actionBase} border border-border text-text-2`}>Requested</span>
+            ) : (
+              <button
+                disabled={busy === c.id || !account}
+                onClick={() => act(c.id, () => joinCommunity(c.id))}
+                className={`${actionBase} bg-accent-solid text-white hover:opacity-90 disabled:opacity-50`}
+              >
+                {c.privacy === 'public' ? 'Join community' : c.privacy === 'private' ? 'Request to join' : 'Join (invited)'}
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex-none">
-          {role ? (
-            <Link to={`/communities/${c.slug}`} className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold text-text-1">
-              Open
-            </Link>
-          ) : membership?.status === 'banned' ? null : requested ? (
-            <span className="rounded-lg border border-border px-3 py-1.5 text-xs text-text-2">Requested</span>
-          ) : (
-            <button
-              disabled={busy === c.id || !account}
-              onClick={() => act(c.id, () => joinCommunity(c.id))}
-              className="rounded-lg border border-accent px-3 py-1.5 text-xs font-semibold text-accent disabled:opacity-50"
-            >
-              {c.privacy === 'public' ? 'Join' : c.privacy === 'private' ? 'Request to join' : 'Join (invited)'}
-            </button>
-          )}
-        </div>
-      </div>
+      </article>
     )
   }
 
@@ -157,18 +161,26 @@ export function CommunityDirectory() {
           {all.length === 0 ? 'No communities yet — create the first one for your field.' : 'Nothing matches those filters.'}
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
-          {mine.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-2">Your communities</h2>
-              <div className="flex flex-col gap-2">{mine.map(card)}</div>
-            </section>
-          )}
-          {discover.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-2">Discover</h2>
-              <div className="flex flex-col gap-2">{discover.map(card)}</div>
-            </section>
+        <div>
+          <div role="tablist" aria-label="Communities" className="mb-4 flex gap-2">
+            {([['discover', `Discover${discover.length ? ` (${discover.length})` : ''}`], ['mine', `My communities${mine.length ? ` (${mine.length})` : ''}`]] as const).map(([key, label]) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => setTab(key)}
+                className={`min-h-[40px] rounded-xl px-4 text-sm font-semibold transition ${tab === key ? 'bg-accent-solid text-white' : 'border border-border bg-surface text-text-1 hover:text-text-0'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {(tab === 'mine' ? mine : discover).length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border-strong bg-surface-sunken p-10 text-center text-sm text-text-1">
+              {tab === 'mine' ? "You haven't joined a community yet. Find one in Discover, or create the first for your field." : 'Nothing to discover with those filters. Try clearing the search.'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{(tab === 'mine' ? mine : discover).map(card)}</div>
           )}
         </div>
       )}
@@ -184,6 +196,15 @@ export function CommunityDirectory() {
         />
       )}
     </div>
+  )
+}
+
+function CoverBand({ community }: { community: Community }) {
+  const url = useCommunityImage(community.coverPath)
+  return url ? (
+    <img src={url} alt="" loading="lazy" className="h-24 w-full object-cover" />
+  ) : (
+    <div aria-hidden className="h-24 w-full" style={{ background: 'linear-gradient(135deg, var(--profile-royal), var(--accent-solid))' }} />
   )
 }
 
