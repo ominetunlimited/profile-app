@@ -61,3 +61,38 @@ export function resizeImage(file: File, maxDimension: number): Promise<string> {
     reader.readAsDataURL(file)
   })
 }
+
+/** Standard PROFILE cover: 1584 x 396 (4:1). Centre-crops any upload to that shape so every
+ * cover on the platform lines up, whatever the original photo's proportions. */
+export const COVER_WIDTH = 1584
+export const COVER_HEIGHT = 396
+
+export function resizeImageCover(file: File, width = COVER_WIDTH, height = COVER_HEIGHT): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject('not_an_image' as MediaUploadError)
+    if (file.size > 15 * 1024 * 1024) return reject('too_large' as MediaUploadError)
+    const reader = new FileReader()
+    reader.onerror = () => reject('read_failed' as MediaUploadError)
+    reader.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject('read_failed' as MediaUploadError)
+      img.onload = () => {
+        const target = width / height
+        const source = img.width / img.height
+        const sw = source > target ? img.height * target : img.width
+        const sh = source > target ? img.height : img.width / target
+        const sx = (img.width - sw) / 2
+        const sy = (img.height - sh) / 2
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return reject('read_failed' as MediaUploadError)
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height)
+        resolve(canvas.toDataURL('image/jpeg', 0.88))
+      }
+      img.src = reader.result as string
+    }
+    reader.readAsDataURL(file)
+  })
+}

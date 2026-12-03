@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ColourModeSelect } from '@/shared/ui/ColourModeSelect'
 import { Link } from 'react-router-dom'
 import { useAccount } from '@/app/AccountContext'
@@ -18,7 +18,9 @@ import { getMentorshipPreference, setMentorshipPreference, useMentorshipVersion 
 import { getPreference, PREFERENCE_CATEGORIES, setPreference, useNotificationsCacheVersion, type NotificationCategory } from '@/app/notificationStore'
 import { Field, PasswordInput, SelectInput, TextInput } from '@/shared/ui/Field'
 import { Button } from '@/shared/ui/Button'
-import { ImageUploadField } from '@/shared/ui/ImageUploadField'
+import { ProfileMediaEditor } from '@/shared/ui/EditablePhoto'
+import { UserAvatar } from '@/shared/ui/UserAvatar'
+import { defaultCoverFor } from '@/shared/brand/covers'
 
 /** Supports both uncontrolled use (`defaultChecked`, most Settings toggles —
  * decorative in this no-backend build) and controlled use (`checked` +
@@ -92,7 +94,6 @@ export function ProfileTab() {
   const owner = account ? ownerKey(account) : ''
   useAccountsCacheVersion()
   const media = owner ? getProfileMedia(owner) : { avatarDataUrl: null, coverDataUrl: null }
-  const [photoError, setPhotoError] = useState<string | null>(null)
   const [form, setForm] = useState(() => ({
     legalName: account?.legalName ?? '',
     headline: isIndividual ? account.headline ?? '' : '',
@@ -113,42 +114,95 @@ export function ProfileTab() {
     setTimeout(() => setSaved(false), 2000)
   }
 
+  const initial = useRef(JSON.stringify(form))
+  const dirty = JSON.stringify(form) !== initial.current
+  const verifications = owner ? listVerificationRequests(owner) : []
+  const activityCount = owner ? listActivities(owner).length : 0
+  const isOrg = account?.accountType === 'organisation'
+  const steps = [
+    { label: isOrg ? 'Add your logo' : 'Add a profile photo', done: !!media.avatarDataUrl },
+    { label: 'Use your own cover', done: !!media.coverDataUrl },
+    ...(isIndividual
+      ? [
+          { label: 'Write a headline', done: form.headline.trim().length > 0 },
+          { label: 'Add your city', done: form.city.trim().length > 0 },
+          { label: 'Record your first piece of work', done: activityCount > 0, to: '/record' },
+          { label: 'Request a verification', done: verifications.length > 0, to: '/trust' },
+        ]
+      : []),
+  ]
+  const doneCount = steps.filter((x) => x.done).length
+  const next = steps.find((x) => !x.done)
+
+  async function saveAndReset() {
+    await save()
+    initial.current = JSON.stringify(form)
+  }
+
+  const group = 'rounded-2xl border border-border bg-surface p-4 sm:p-5'
+  const groupTitle = 'mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-text-2'
+
   return (
-    <Section title="Profile">
-      <div className="flex flex-col gap-4 pt-2">
-        <ImageUploadField
-          label="Cover image"
-          value={media.coverDataUrl}
-          maxDimension={1600}
-          shape="banner"
-          onUploaded={(dataUrl) => {
-            setPhotoError(null)
-            saveCover(owner, dataUrl).catch((e) => setPhotoError(e instanceof Error ? e.message : 'Could not save your cover image.'))
-          }}
-        />
-        <ImageUploadField
-          label={account?.accountType === 'organisation' ? 'Logo' : 'Profile photo'}
-          value={media.avatarDataUrl}
-          maxDimension={480}
-          shape="circle"
-          onUploaded={(dataUrl) => {
-            setPhotoError(null)
-            saveAvatar(owner, dataUrl).catch((e) => setPhotoError(e instanceof Error ? e.message : 'Could not save your photo.'))
-          }}
-        />
-        {photoError && <p role="alert" className="text-xs text-danger">{photoError}</p>}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Full name">
-          <TextInput value={form.legalName} onChange={(e) => setForm((f) => ({ ...f, legalName: e.target.value }))} />
-        </Field>
-        <Field label="Headline">
-          <TextInput value={form.headline} onChange={(e) => setForm((f) => ({ ...f, headline: e.target.value }))} placeholder="e.g. Structural Engineer" />
-        </Field>
+    <div className="flex flex-col gap-4">
+      <section aria-label="Profile strength" className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-text-0">Profile strength</h2>
+            <p className="mt-0.5 text-xs text-text-1">
+              {doneCount === steps.length ? 'Everything here is in place. Keep recording work to keep it current.' : `${doneCount} of ${steps.length} done. A complete profile is easier to trust and to find.`}
+            </p>
+          </div>
+          <div className="flex-none font-mono text-lg font-extrabold text-accent" aria-hidden>{doneCount}/{steps.length}</div>
         </div>
-        <Field label="Phone" hint="Optional — auto-populates your CV header.">
-          <TextInput value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+234 800 000 0000" />
-        </Field>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-sunken" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={doneCount} aria-label="Profile strength">
+          <div className="h-full rounded-full bg-accent-solid transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+        </div>
+        {next && (
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-accent-soft px-3 py-2.5">
+            <div className="min-w-0">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-accent">Next step</div>
+              <div className="truncate text-sm font-semibold text-text-0">{next.label}</div>
+            </div>
+            {next.to && (
+              <Link to={next.to} className="flex-none rounded-lg bg-accent-solid px-3 py-1.5 text-xs font-semibold text-white no-underline">
+                Go
+              </Link>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className={group} aria-label="Photos">
+        <h2 className={groupTitle}>Cover and photo</h2>
+        <ProfileMediaEditor
+          coverSrc={media.coverDataUrl ?? defaultCoverFor(owner)}
+          isDefaultCover={!media.coverDataUrl}
+          avatarLabel={isOrg ? 'Edit logo' : 'Edit profile photo'}
+          avatar={<UserAvatar ownerEmail={owner} name={account?.legalName ?? ''} size={80} />}
+          onCover={(d) => saveCover(owner, d)}
+          onAvatar={(d) => saveAvatar(owner, d)}
+        />
+      </section>
+
+      <section className={group} aria-label="About you">
+        <h2 className={groupTitle}>About you</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label="Full name">
+            <TextInput value={form.legalName} onChange={(e) => setForm((f) => ({ ...f, legalName: e.target.value }))} />
+          </Field>
+          <Field label="Headline" hint="Shown under your name everywhere.">
+            <TextInput value={form.headline} onChange={(e) => setForm((f) => ({ ...f, headline: e.target.value }))} placeholder="e.g. Structural Engineer" />
+          </Field>
+        </div>
+      </section>
+
+      <section className={group} aria-label="Contact and location">
+        <h2 className={groupTitle}>Contact and location</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label="Phone" hint="Optional. Fills your CV header.">
+            <TextInput value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+234 800 000 0000" inputMode="tel" />
+          </Field>
+          <span className="hidden sm:block" />
           <Field label="City">
             <TextInput value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} />
           </Field>
@@ -156,21 +210,29 @@ export function ProfileTab() {
             <TextInput value={form.stateOrRegion} onChange={(e) => setForm((f) => ({ ...f, stateOrRegion: e.target.value }))} />
           </Field>
         </div>
-        <Field label="LinkedIn URL" hint="Optional — auto-populates your CV header.">
-          <TextInput value={form.linkedInUrl} onChange={(e) => setForm((f) => ({ ...f, linkedInUrl: e.target.value }))} placeholder="linkedin.com/in/…" />
-        </Field>
-        <Field label="External website / GitHub" hint="Distinct from your PROFILE URL — your own site, listed alongside it, not instead of it.">
-          <TextInput value={form.externalWebsiteUrl} onChange={(e) => setForm((f) => ({ ...f, externalWebsiteUrl: e.target.value }))} placeholder="yoursite.com" />
-        </Field>
-        {!isIndividual && <p className="text-xs text-text-1">These fields apply to individual accounts.</p>}
-        <div className="flex items-center gap-3">
-          <Button disabled={!isIndividual} onClick={save}>
-            Save profile
-          </Button>
-          {saved && <span className="text-xs text-success">Saved.</span>}
+      </section>
+
+      <section className={group} aria-label="Links">
+        <h2 className={groupTitle}>Links</h2>
+        <div className="grid grid-cols-1 gap-3">
+          <Field label="LinkedIn" hint="Optional. Fills your CV header.">
+            <TextInput value={form.linkedInUrl} onChange={(e) => setForm((f) => ({ ...f, linkedInUrl: e.target.value }))} placeholder="linkedin.com/in/…" inputMode="url" />
+          </Field>
+          <Field label="Website or GitHub" hint="Your own site, listed alongside your PROFILE link.">
+            <TextInput value={form.externalWebsiteUrl} onChange={(e) => setForm((f) => ({ ...f, externalWebsiteUrl: e.target.value }))} placeholder="yoursite.com" inputMode="url" />
+          </Field>
         </div>
+      </section>
+
+      {!isIndividual && <p className="text-xs text-text-1">Name, headline, contact and link fields apply to individual accounts. Your logo and cover save as soon as you pick them.</p>}
+
+      <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-2xl border border-border bg-surface/95 p-3 backdrop-blur lg:bottom-4">
+        <Button disabled={!isIndividual || !dirty} onClick={saveAndReset}>
+          Save changes
+        </Button>
+        <span className="text-xs text-text-1" aria-live="polite">{saved ? 'Saved.' : dirty ? 'You have unsaved changes.' : 'Everything is saved.'}</span>
       </div>
-    </Section>
+    </div>
   )
 }
 

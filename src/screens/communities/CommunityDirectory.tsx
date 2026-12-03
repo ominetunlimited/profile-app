@@ -24,6 +24,7 @@ import {
 import { Field, SelectInput, TextInput } from '@/shared/ui/Field'
 import { Button } from '@/shared/ui/Button'
 import { CommunityAvatar, useCommunityImage } from './CommunityAvatar'
+import { defaultCoverFor } from '@/shared/brand/covers'
 
 /** The real directory: communities/groups people have actually created, with
  * server-enforced join rules (public → join, private → request, invite-only →
@@ -201,11 +202,7 @@ export function CommunityDirectory() {
 
 function CoverBand({ community }: { community: Community }) {
   const url = useCommunityImage(community.coverPath)
-  return url ? (
-    <img src={url} alt="" loading="lazy" className="h-24 w-full object-cover" />
-  ) : (
-    <div aria-hidden className="h-24 w-full" style={{ background: 'linear-gradient(135deg, var(--profile-royal), var(--accent-solid))' }} />
-  )
+  return <img src={url ?? defaultCoverFor(community.id)} alt="" loading="lazy" className="aspect-[4/1] min-h-[88px] w-full object-cover" />
 }
 
 function CreateCommunityModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {

@@ -32,6 +32,7 @@ import {
   respondToInvite,
   roleOf,
   setMemberRole,
+  uploadCommunityImage,
   useCommunitiesVersion,
   type Community,
   type CommunityMember,
@@ -41,6 +42,8 @@ import {
 import { RichText } from '@/screens/messaging/richText'
 import { ChatThread } from '@/screens/messaging/ChatThread'
 import { CommunityAvatar, useCommunityImage } from './CommunityAvatar'
+import { PencilEditable } from '@/shared/ui/EditablePhoto'
+import { defaultCoverFor } from '@/shared/brand/covers'
 import { CommunityManage } from './CommunityManage'
 
 const name = (email: string) => findAccountByEmail(email)?.legalName ?? email
@@ -65,6 +68,7 @@ export function CommunityDetail() {
   }, [community?.id, canRead])
 
   const cover = useCommunityImage(community?.coverPath ?? null)
+  const canEditImages = isMod(role)
 
   if (!community) {
     return (
@@ -99,11 +103,13 @@ export function CommunityDetail() {
         </Link>
 
         <div className="mb-4 overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="h-28 w-full bg-gradient-to-r from-accent-soft to-surface-sunken sm:h-36">{cover && <img src={cover} alt="" className="h-full w-full object-cover" />}</div>
+          <PencilEditable label="Edit cover photo" badgeClassName={canEditImages ? 'right-2 top-2' : 'hidden'} onPick={(f) => void uploadCommunityImage(community.id, 'cover', f).catch(() => undefined)}>
+            <img src={cover ?? defaultCoverFor(community.id)} alt="" className="aspect-[4/1] min-h-[96px] w-full object-cover" />
+          </PencilEditable>
           <div className="flex flex-wrap items-start gap-3 p-4">
-            <div className="-mt-10 rounded-xl border-2 border-surface bg-surface">
+            <PencilEditable label="Edit community image" className="-mt-10 rounded-xl border-2 border-surface bg-surface" size="sm" badgeClassName={canEditImages ? '-bottom-1 -right-1' : 'hidden'} onPick={(f) => void uploadCommunityImage(community.id, 'avatar', f).catch(() => undefined)}>
               <CommunityAvatar community={community} size={56} />
-            </div>
+            </PencilEditable>
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-bold leading-tight tracking-tight text-text-0">{community.name}</h1>
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-2">

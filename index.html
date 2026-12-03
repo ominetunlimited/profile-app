@@ -19,8 +19,33 @@
     <meta property="og:title" content="PROFILE" />
     <meta property="og:image" content="/brand/profile/icons/social-og-1200.png" />
     <title>PROFILE</title>
+    <style>
+      /* Boot splash: the transparent PROFILE mark only, no tile or square behind it. */
+      #boot-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fff;transition:opacity .35s ease,visibility .35s}
+      #boot-splash[data-theme="dark"]{background:#1e1e20}
+      #boot-splash.is-done{opacity:0;visibility:hidden}
+      #boot-splash .bs-zoom{width:min(34vw,148px);aspect-ratio:1;position:relative;animation:bs-in .55s cubic-bezier(.2,.8,.2,1) both,bs-breathe 2.2s ease-in-out .55s infinite}
+      #boot-splash .bs-mark,#boot-splash .bs-shine{position:absolute;inset:0;background:center/contain no-repeat url(/brand/profile/logo/profile-symbol-transparent.svg)}
+      #boot-splash .bs-mark{animation:bs-glow 2.6s ease-in-out infinite}
+      #boot-splash .bs-shine{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%) 130% 0/250% 100% no-repeat;-webkit-mask:center/contain no-repeat url(/brand/profile/logo/profile-symbol-transparent.svg);mask:center/contain no-repeat url(/brand/profile/logo/profile-symbol-transparent.svg);animation:bs-sweep 1.8s ease-in-out .3s infinite}
+      @keyframes bs-in{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+      @keyframes bs-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+      @keyframes bs-sweep{0%{background-position:130% 0}100%{background-position:-30% 0}}
+      @keyframes bs-glow{0%,100%{filter:drop-shadow(0 0 10px rgba(11,140,208,.55))}33%{filter:drop-shadow(0 0 14px rgba(5,225,247,.65))}66%{filter:drop-shadow(0 0 14px rgba(142,15,239,.55))}85%{filter:drop-shadow(0 0 12px rgba(238,107,94,.5))}}
+      @media (prefers-reduced-motion:reduce){#boot-splash .bs-zoom,#boot-splash .bs-mark,#boot-splash .bs-shine{animation:none}}
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="status" aria-label="Loading PROFILE"><div class="bs-zoom"><div class="bs-mark"></div><div class="bs-shine"></div></div></div>
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem('profile:colour-mode')
+          var dark = m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.getElementById('boot-splash').setAttribute('data-theme', 'dark')
+        } catch (e) {}
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

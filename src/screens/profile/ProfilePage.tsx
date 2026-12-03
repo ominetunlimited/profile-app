@@ -12,7 +12,9 @@ import { listActivities, ownerKey, useActivitiesCacheVersion } from '@/app/activ
 import { pendingRequestsForOwner, respondToSelfTag, useSelfTagsVersion } from '@/app/selfTagStore'
 import { computeTrustScore } from '@/app/trustScore'
 import { findAccountByEmail, findAccountByUsername, getAccountVisibility, useAccountsCacheVersion } from '@/app/demoAccountStore'
-import { getProfileMedia } from '@/app/mediaStore'
+import { getProfileMedia, resizeImage, resizeImageCover, saveAvatar, saveCover } from '@/app/mediaStore'
+import { PencilEditable } from '@/shared/ui/EditablePhoto'
+import { defaultCoverFor } from '@/shared/brand/covers'
 import { buildCvData } from '@/app/careerData'
 import { useCvDetailsVersion } from '@/app/cvDetailsStore'
 import { buildPortfolioData } from '@/app/portfolioData'
@@ -21,7 +23,6 @@ import { PORTFOLIO_TEMPLATES } from '@/screens/career/portfolio/portfolioTemplat
 import { createRequest, findRequest, listRequestsForOwner, respondToRequest, useCvRequestsVersion } from '@/app/cvRequestStore'
 import { computeEarnedBadges, BADGE_CATALOGUE } from '@/app/badgeStore'
 import { BADGE_ICON } from './badgeIcons'
-import { ProfileBackground } from '@/shared/ui/profile'
 import { getSignedMediaUrl, listMediaFor, useMediaAssetsCacheVersion } from '@/app/mediaAssetStore'
 import { TrustScoreRing } from '@/shared/ui/TrustScoreRing'
 import { followOrg, followerCount, isFollowing, unfollowOrg, useFollowsCacheVersion } from '@/app/followStore'
@@ -114,16 +115,18 @@ export function ProfilePage() {
     setParams(t === 'overview' ? {} : { tab: t })
   }
 
+  const coverImg = <img src={media.coverDataUrl ?? defaultCoverFor(targetKey)} alt="" className="aspect-[4/1] min-h-[112px] w-full object-cover sm:h-60 sm:min-h-0" />
+
   return (
     <AppShell>
       <div className="border-b border-border bg-surface">
         <div className="relative">
-          {media.coverDataUrl ? (
-            <img src={media.coverDataUrl} alt="" className="h-44 w-full object-cover sm:h-60" />
+          {isSelf ? (
+            <PencilEditable label="Edit cover photo" badgeClassName="right-3 top-3" onPick={(f) => void resizeImageCover(f).then((d) => saveCover(targetKey, d)).catch(() => undefined)}>
+              {coverImg}
+            </PencilEditable>
           ) : (
-            <div aria-hidden className="relative h-44 overflow-hidden sm:h-60" style={{ background: 'linear-gradient(135deg, var(--profile-royal), var(--profile-bright-blue))' }}>
-              <ProfileBackground onDark className="absolute inset-0" />
-            </div>
+            coverImg
           )}
           {isSelf && (
             <div className="absolute bottom-4 right-4 flex gap-2">
@@ -144,7 +147,13 @@ export function ProfilePage() {
                 geometric frame, with the verification seal only when the
                 organisation is actually verified (restrained, never influencer-
                 styled). */}
-            <div className="flex-none rounded-[30px] ring-4 ring-surface">
+            <PencilEditable
+              label={viewed.accountType === 'organisation' ? 'Edit logo' : 'Edit profile photo'}
+              className="flex-none rounded-[30px] ring-4 ring-surface"
+              badgeClassName={isSelf ? '-bottom-1 -right-1' : 'hidden'}
+              size="sm"
+              onPick={(f) => void resizeImage(f, 480).then((d) => saveAvatar(targetKey, d)).catch(() => undefined)}
+            >
               <UserAvatar
                 ownerEmail={targetKey}
                 name={name}
@@ -153,7 +162,7 @@ export function ProfilePage() {
                 verified={viewed.accountType === 'organisation' && viewed.registryLevel === 'verified'}
                 sealTone={viewed.accountType === 'organisation' ? 'gold' : 'green'}
               />
-            </div>
+            </PencilEditable>
                         {/* §24.1 <TrustScoreRing /> in the header, compact */}
             {trustScore.total > 0 && <TrustScoreRing trust={trustScore} size={56} />}
             {isSelf ? null : (

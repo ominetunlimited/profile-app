@@ -6,6 +6,7 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Alert02Icon,
+  Edit02Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   BankIcon,
@@ -208,4 +209,8 @@ export function IconTrendingUp({ size = 20, className, filled }: IconProps) {
 
 export function IconZap({ size = 20, className, filled }: IconProps) {
   return <HugeiconsIcon icon={ZapIcon} size={size} strokeWidth={STROKE} color="currentColor" className={className} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
+}
+
+export function IconPencil({ size = 20, className, filled }: IconProps) {
+  return <HugeiconsIcon icon={Edit02Icon} size={size} strokeWidth={STROKE} color="currentColor" className={className} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
 }
