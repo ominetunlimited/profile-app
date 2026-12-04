@@ -28,6 +28,7 @@ import { OpportunityHub } from '@/screens/opportunities/OpportunityHub'
 import { MessagingCommunities } from '@/screens/messaging/MessagingCommunities'
 import { CommunityDetail } from '@/screens/communities/CommunityDetail'
 import { DisputeAppeal } from '@/screens/disputes/DisputeAppeal'
+import { ReferencesPage } from '@/screens/references/ReferencesPage'
 import { MePage } from '@/screens/home/MePage'
 import { LearningPage } from '@/screens/learning/LearningPage'
 import { CoverLetterPage } from '@/screens/career/coverletter/CoverLetterPage'
@@ -123,6 +124,12 @@ function elementFor(route: RouteEntry): ReactElement {
       return (
         <RequireAuthenticated>
           <OnboardingPage />
+        </RequireAuthenticated>
+      )
+    case '/references':
+      return (
+        <RequireAuthenticated>
+          <ReferencesPage />
         </RequireAuthenticated>
       )
     case '/me':

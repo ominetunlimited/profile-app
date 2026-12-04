@@ -98,6 +98,7 @@ export const routeRegistry: RouteEntry[] = [
     screen: 'Store Hub',
     gate: { kind: 'authenticated' },
   },
+  { path: '/references', screen: 'References', gate: { kind: 'authenticated' } },
   { path: '/me', screen: 'Your overview (Trust, Verification, Matches, Copilot)', gate: { kind: 'authenticated' } },
   { path: '/notifications', screen: 'Notification Centre', gate: { kind: 'authenticated' } },
   { path: '/opportunities', screen: 'Opportunity Hub', gate: { kind: 'authenticated' } },

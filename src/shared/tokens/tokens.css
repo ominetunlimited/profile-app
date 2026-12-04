@@ -444,3 +444,9 @@ h1, h2, h3 {
 @keyframes profile-path-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .profile-path-pulse { animation: profile-path-pulse 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .profile-path-pulse { animation: none; } }
+
+@media print {
+  body * { visibility: hidden; }
+  .print-letter, .print-letter * { visibility: visible; }
+  .print-letter { position: fixed; inset: 0; border: 0; padding: 24mm; }
+}

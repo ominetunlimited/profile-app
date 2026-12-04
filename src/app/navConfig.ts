@@ -97,6 +97,7 @@ export function hamburgerGroups({ account, staffRole }: NavContext): NavGroup[] 
     { key: 'my-profile', label: 'My Profile', to: '/profile/me', show: !!account },
     { key: 'trust-center', label: 'Trust Center', to: '/trust-passport', show: true },
     { key: 'credential-hub', label: 'Credential Hub', to: '/credentials', show: isIndividual },
+    { key: 'references', label: 'References', to: '/references', show: isIndividual },
     { key: 'marketplace', label: 'Marketplace', to: '/store', show: !!account },
     { key: 'ads-centre', label: 'Ads Centre', to: '/ads', show: !!account },
     { key: 'analytics', label: 'Analytics', to: '/analytics', show: isIndividual },
