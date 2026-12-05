@@ -60,7 +60,7 @@ export function ConnectionsPage() {
         <div role="tablist" aria-label="Connections" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
           {tabs.map((t) => (
             <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`-mb-px flex flex-none items-center gap-2 border-b-2 px-3 pb-3 pt-1 text-sm font-semibold transition-colors ${tab === t.key ? 'border-accent text-accent' : 'border-transparent text-text-1 hover:text-text-0'}`}>
-              {t.label}
+              {t.key === 'discover' ? (<><span className="sm:hidden">Suggested</span><span className="hidden sm:inline">{t.label}</span></>) : t.label}
               {t.count ? <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${t.key === 'requests' && received.length ? 'bg-accent-solid text-white' : 'bg-surface-sunken text-text-1'}`}>{t.count}</span> : null}
             </button>
           ))}

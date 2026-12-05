@@ -226,7 +226,7 @@ export function ProfileTab() {
 
       {!isIndividual && <p className="text-xs text-text-1">Name, headline, contact and link fields apply to individual accounts. Your logo and cover save as soon as you pick them.</p>}
 
-      <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-2xl border border-border bg-surface/95 p-3 backdrop-blur lg:bottom-4">
+      <div className="sticky bottom-20 z-10 flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-lg lg:bottom-4">
         <Button disabled={!isIndividual || !dirty} onClick={saveAndReset}>
           Save changes
         </Button>
