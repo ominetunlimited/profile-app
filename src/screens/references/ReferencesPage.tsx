@@ -69,7 +69,8 @@ export function ReferencesPage() {
   useVerificationVersion()
   const email = account && 'email' in account ? account.email : account && 'officialEmail' in account ? account.officialEmail : ''
   const owner = account ? ownerKey(account) : ''
-  const [tab, setTab] = useState<Tab>('received')
+  const isOrg = account?.accountType === 'organisation'
+  const [tab, setTab] = useState<Tab>(isOrg ? 'write' : 'received')
   const [requesting, setRequesting] = useState(false)
   const [writing, setWriting] = useState<ReferenceRequest | null>(null)
   const [letter, setLetter] = useState<ProfessionalReference | null>(null)
@@ -91,11 +92,13 @@ export function ReferencesPage() {
     }
   }
 
-  const tabs: { key: Tab; label: string; count: number }[] = [
+  const allTabs: { key: Tab; label: string; count: number }[] = [
     { key: 'received', label: 'Received', count: received.length },
     { key: 'sent', label: 'Requested', count: sent.filter((r) => r.status === 'requested' || r.status === 'accepted').length },
     { key: 'write', label: 'To write', count: pendingToWrite.length },
   ]
+  // References are about people and their recorded work, so an organisation only ever writes them (§40.5).
+  const tabs = isOrg ? allTabs.filter((t) => t.key === 'write') : allTabs
 
   return (
     <AppShell>
@@ -104,9 +107,9 @@ export function ReferencesPage() {
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">Trust</div>
             <h1 className="font-heading text-2xl font-extrabold tracking-tight text-text-0">References</h1>
-            <p className="mt-1 max-w-[56ch] text-sm text-text-1">A reference here is tied to real work you recorded and written by someone whose own identity is verified. It is not an anonymous testimonial.</p>
+            <p className="mt-1 max-w-[56ch] text-sm text-text-1">{isOrg ? 'References are written about people and the work they recorded. Requests addressed to your organisation appear here for you to answer.' : 'A reference here is tied to real work you recorded and written by someone whose own identity is verified. It is not an anonymous testimonial.'}</p>
           </div>
-          <Button onClick={() => setRequesting(true)} className="gap-2"><IconPlus size={16} /> Request a reference</Button>
+          {!isOrg && <Button onClick={() => setRequesting(true)} className="gap-2"><IconPlus size={16} /> Request a reference</Button>}
         </div>
 
         <div role="tablist" aria-label="References" className="mb-5 flex gap-2 overflow-x-auto">

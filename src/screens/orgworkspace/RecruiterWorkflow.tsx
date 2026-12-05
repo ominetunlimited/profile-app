@@ -90,6 +90,14 @@ export function RecruiterWorkflow() {
   }
 
   const orgLabel = account?.accountType === 'organisation' ? account.legalName : 'Organisation'
+  // Real counts only, read from the same stores the pipeline below uses.
+  const allApplications = jobs.flatMap((j) => listApplicationsForJob(j.id))
+  const stats = [
+    { label: 'Open listings', value: jobs.filter((j) => j.status === 'open').length },
+    { label: 'Applications', value: allApplications.length },
+    { label: 'Interviews booked', value: allApplications.filter((a) => a.status === 'interview').length },
+    { label: 'Hired', value: jobs.reduce((n, j) => n + hiredCountForJob(j.id), 0) },
+  ]
 
   return (
     <OrgSubPageShell title={selectedJob ? `${selectedJob.title} — pipeline` : 'Recruiter Workflow'} back={{ to: '/org/me/talent', label: `${orgLabel} workspace` }}>
@@ -99,8 +107,17 @@ export function RecruiterWorkflow() {
         </div>
       )}
 
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Hiring summary">
+        {stats.map((t) => (
+          <div key={t.label} className="rounded-2xl border border-border bg-surface p-4">
+            <div className="font-heading text-2xl font-extrabold text-text-0">{t.value}</div>
+            <div className="mt-0.5 text-xs font-semibold text-text-1">{t.label}</div>
+          </div>
+        ))}
+      </div>
+
       {canManage && (
-        <div className="mb-6 rounded-xl border border-border bg-surface p-4">
+        <div className="mb-6 rounded-2xl border border-border bg-surface p-4">
           {!posting ? (
             <button onClick={() => setPosting(true)} className="w-full rounded-lg border border-dashed border-border-strong py-3 text-sm font-medium text-text-1">
               + Post a job
@@ -119,15 +136,18 @@ export function RecruiterWorkflow() {
       )}
 
       {jobs.length === 0 ? (
-        <p className="text-sm text-text-1">No jobs posted yet — post one above to open a real, working candidate pipeline.</p>
+        <div className="rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
+          <h2 className="text-base font-bold text-text-0">Your pipeline opens with your first listing</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-text-1">Post a role and applicants appear here as real candidates, each with a verified PROFILE and a Trust Score you can explain. {canManage ? 'Use “Post a job” above to begin.' : 'Someone with hiring access can post the first listing.'}</p>
+        </div>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap gap-2">
+          <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
             {jobs.map((j) => (
               <button
                 key={j.id}
                 onClick={() => setSelectedJobId(j.id)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${(selectedJob?.id === j.id) ? 'border-accent bg-surface-sunken text-accent' : 'border-border text-text-1'}`}
+                className={`flex-none rounded-full border px-3.5 py-2 text-xs font-semibold ${(selectedJob?.id === j.id) ? 'border-accent bg-accent-soft text-accent' : 'border-border bg-surface text-text-1'}`}
               >
                 {j.title} ({listApplicationsForJob(j.id).length})
               </button>
