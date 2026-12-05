@@ -71,3 +71,29 @@ export function setSuspiciousLoginAlertsEnabled(enabled: boolean): void {
     // best-effort
   }
 }
+
+/**
+ * §37.26.3 Security Timeline — a user-readable record of security-relevant
+ * changes made from this browser (password change, authenticator on/off).
+ * Honest scope: like the login log above it is per-device until the server-side
+ * SecurityAuditEntry stream (§37.7) is exposed to users; it never invents events.
+ */
+export type SecurityEventKind = 'password_changed' | 'authenticator_enabled' | 'authenticator_removed'
+export interface SecurityEvent { id: string; ownerEmail: string; kind: SecurityEventKind; at: string }
+const EVENTS_KEY = 'profile:security-events'
+
+function readEvents(): SecurityEvent[] {
+  try { const raw = localStorage.getItem(EVENTS_KEY); return raw ? JSON.parse(raw) : [] } catch { return [] }
+}
+
+export function recordSecurityEvent(ownerEmail: string, kind: SecurityEventKind): void {
+  try {
+    const all = readEvents()
+    all.push({ id: `sec-${Date.now()}`, ownerEmail, kind, at: new Date().toISOString() })
+    localStorage.setItem(EVENTS_KEY, JSON.stringify(all.slice(-50)))
+  } catch { /* best-effort */ }
+}
+
+export function listSecurityEvents(ownerEmail: string): SecurityEvent[] {
+  return readEvents().filter((e) => e.ownerEmail === ownerEmail).sort((a, b) => b.at.localeCompare(a.at))
+}

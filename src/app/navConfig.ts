@@ -121,6 +121,7 @@ export function hamburgerGroups({ account, staffRole }: NavContext): NavGroup[] 
   const system: NavItem[] = [
     { key: 'settings', label: 'Settings', to: '/settings', show: !!account },
     { key: 'privacy', label: 'Privacy & Security', to: '/settings?tab=privacy', show: !!account },
+    { key: 'security-centre', label: 'Security Centre', to: '/security', show: !!account },
     { key: 'accessibility', label: 'Accessibility Options', to: '/settings?tab=accessibility', show: !!account },
     { key: 'help', label: 'Help & Support', to: '/help', show: true },
     { key: 'about', label: 'About PROFILE', to: '/about', show: true },

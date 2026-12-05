@@ -13,7 +13,7 @@ import { KIND_LABEL as REQUEST_KIND_LABEL, listMyDataRequests, submitDataRequest
 import { getCommerceSettings, setCommerceSettings, type CommerceSettings, useCommerceVersion } from '@/app/commerceStore'
 import { getAccessibilityPrefs, saveAccessibilityPrefs, type AccessibilityPrefs } from '@/app/accessibilityStore'
 import { getProfileMedia, saveAvatar, saveCover } from '@/app/mediaStore'
-import { listLoginHistory } from '@/app/sessionStore'
+import { listLoginHistory, recordSecurityEvent } from '@/app/sessionStore'
 import { getMentorshipPreference, setMentorshipPreference, useMentorshipVersion } from '@/app/mentorshipStore'
 import { getPreference, PREFERENCE_CATEGORIES, setPreference, useNotificationsCacheVersion, type NotificationCategory } from '@/app/notificationStore'
 import { Field, PasswordInput, SelectInput, TextInput } from '@/shared/ui/Field'
@@ -543,6 +543,7 @@ export function SecurityTab() {
     const ok = await changePassword(email, currentPassword, newPassword)
     setPasswordMessage(ok ? 'Password updated.' : 'Current password is incorrect.')
     if (ok) {
+      recordSecurityEvent(email, 'password_changed')
       setCurrentPassword('')
       setNewPassword('')
     }
@@ -815,6 +816,8 @@ export function DataRightsTab() {
 
 /** Authenticator-app (TOTP) two-factor: set up, confirm with a code, remove. */
 function AuthenticatorApp() {
+  const { account: mfaAccount } = useAccount()
+  const mfaEmail = mfaAccount ? ownerKey(mfaAccount) : ''
   const [factors, setFactors] = useState<TotpFactor[] | null>(null)
   const [enrolment, setEnrolment] = useState<TotpEnrollment | null>(null)
   const [code, setCode] = useState('')
@@ -848,6 +851,7 @@ function AuthenticatorApp() {
     setError(null)
     try {
       await confirmTotpEnrollment(enrolment.factorId, code)
+      recordSecurityEvent(mfaEmail, 'authenticator_enabled')
       setEnrolment(null)
       setCode('')
       await refresh()
@@ -861,6 +865,7 @@ function AuthenticatorApp() {
     setError(null)
     try {
       await removeTotpFactor(id)
+      recordSecurityEvent(mfaEmail, 'authenticator_removed')
       await refresh()
     } catch (e) {
       setError((e as Error).message)

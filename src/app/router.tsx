@@ -83,6 +83,7 @@ import { DeveloperPlatform } from '@/screens/more/DeveloperPlatform'
 import { ApiCentre } from '@/screens/more/ApiCentre'
 import { FeedbackCentre } from '@/screens/more/FeedbackCentre'
 import { ReleaseNotes } from '@/screens/more/ReleaseNotes'
+import { SecurityCentre } from '@/screens/more/SecurityCentre'
 import { TrustPassport } from '@/screens/trust/TrustPassport'
 
 const LEGAL_PATHS = new Set([
@@ -150,6 +151,12 @@ function elementFor(route: RouteEntry): ReactElement {
       return (
         <RequireAuthenticated>
           <ProfilePage />
+        </RequireAuthenticated>
+      )
+    case '/security':
+      return (
+        <RequireAuthenticated>
+          <SecurityCentre />
         </RequireAuthenticated>
       )
     case '/settings':

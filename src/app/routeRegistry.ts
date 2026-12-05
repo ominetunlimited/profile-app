@@ -93,6 +93,7 @@ export const routeRegistry: RouteEntry[] = [
     gate: { kind: 'authenticated' },
   },
   { path: '/settings', screen: 'Settings & Privacy', gate: { kind: 'authenticated' } },
+  { path: '/security', screen: 'Security Centre', gate: { kind: 'authenticated' } },
   {
     path: '/store',
     screen: 'Store Hub',
