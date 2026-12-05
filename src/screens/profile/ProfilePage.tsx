@@ -13,6 +13,7 @@ import { pendingRequestsForOwner, respondToSelfTag, useSelfTagsVersion } from '@
 import { computeTrustScore } from '@/app/trustScore'
 import { findAccountByEmail, findAccountByUsername, getAccountVisibility, useAccountsCacheVersion } from '@/app/demoAccountStore'
 import { getProfileMedia, resizeImage, resizeImageCover, saveAvatar, saveCover } from '@/app/mediaStore'
+import { PublicReferences } from '@/screens/references/PublicReferences'
 import { PencilEditable } from '@/shared/ui/EditablePhoto'
 import { defaultCoverFor } from '@/shared/brand/covers'
 import { buildCvData } from '@/app/careerData'
@@ -299,6 +300,7 @@ export function ProfilePage() {
                   </div>
                 )}
               </div>
+              {viewed.accountType === 'individual' && <PublicReferences email={targetKey} isSelf={isSelf} />}
               {profileReposts.length > 0 && (
                 <div>
                   <h2 className="mb-2 font-semibold text-text-0">Reposts</h2>
