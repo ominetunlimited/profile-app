@@ -7,7 +7,8 @@ import { listRequestsForIssuerEmail, personName, useVerificationVersion } from '
 import { listStaffFor, useOrgStaffVersion } from '@/app/orgStaffStore'
 import { OrgWorkspaceShell, type OrgNavItem } from './OrgWorkspaceShell'
 import { useAccount } from '@/app/AccountContext'
-import { orgRoleCan } from '@/app/accountTypes'
+import { orgRoleCan, canAccessRecruiterHub } from '@/app/accountTypes'
+import { IconBriefcase, IconBadgeCheck, IconPerson, IconLink, IconArrowRight } from '@/shared/ui/icons'
 import { ownerKey, listActivities } from '@/app/activityStore'
 import { followerCount } from '@/app/followStore'
 import { listJobsByOrg } from '@/app/jobStore'
@@ -64,6 +65,32 @@ export function OrganizationWorkspace() {
             <OverviewStat label="Open opportunities posted" value={openJobsCount} />
             <OverviewStat label="Followers" value={followerCount(owner)} />
             <OverviewStat label="Staff accounts" value={staff.filter((s) => s.status === 'active').length} />
+          </div>
+          <div className="mb-6">
+            <div className="mb-2 text-sm font-semibold text-text-0">Next steps</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[
+                account && canAccessRecruiterHub(account) && canManageHiring
+                  ? { key: 'post', Icon: IconBriefcase, title: openJobsCount === 0 ? 'Post your first opportunity' : 'Manage your hiring pipeline', body: openJobsCount === 0 ? 'Candidates apply with a verified PROFILE, never a CV upload.' : `${openJobsCount} open ${openJobsCount === 1 ? 'listing' : 'listings'} with a live candidate pipeline.`, to: '/org/me/recruiter' }
+                  : null,
+                { key: 'verify', Icon: IconBadgeCheck, title: 'Answer verification requests', body: 'Confirm who works with you. The decision stays yours, and every one is logged.', onClick: () => setTab('requests') },
+                { key: 'team', Icon: IconPerson, title: activeStaff.size === 0 ? 'Invite your team' : 'Staff and roles', body: activeStaff.size === 0 ? 'Add colleagues and give each one only the access their role needs.' : `${activeStaff.size} active ${activeStaff.size === 1 ? 'member' : 'members'}. Review roles and invitations.`, onClick: () => setTab('staff') },
+                { key: 'integrations', Icon: IconLink, title: 'Integrations', body: 'Connect single sign-on and API access when your team is ready.', to: '/org/me/integrations' },
+              ].filter((x): x is NonNullable<typeof x> => x !== null).map((a) => {
+                const inner = (
+                  <>
+                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-accent-soft text-accent"><a.Icon size={20} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-text-0">{a.title}</span>
+                      <span className="mt-0.5 block text-xs text-text-1">{a.body}</span>
+                    </span>
+                    <IconArrowRight size={16} className="flex-none text-text-2" />
+                  </>
+                )
+                const cls = 'flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-left transition hover:border-border-strong'
+                return 'to' in a && a.to ? <Link key={a.key} to={a.to} className={cls}>{inner}</Link> : <button key={a.key} onClick={'onClick' in a ? a.onClick : undefined} className={cls}>{inner}</button>
+              })}
+            </div>
           </div>
           <div className="rounded-xl border border-border bg-surface p-5">
             <div className="mb-3 text-sm font-semibold text-text-0">Recent activity</div>

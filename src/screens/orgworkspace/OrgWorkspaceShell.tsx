@@ -5,7 +5,14 @@ import { AppShell } from '@/shared/ui/AppShell'
 import { useAccount } from '@/app/AccountContext'
 import { ORG_TRUST_STATUS_LABEL, hubForOrgType, type Account } from '@/app/accountTypes'
 import { ProfileLogo } from '@/shared/ui/ProfileLogo'
-import { IconCheck, IconClose } from '@/shared/ui/icons'
+import { IconBadgeCheck, IconBriefcase, IconBuilding, IconCheck, IconClose, IconDocument, IconGear, IconHandshake, IconHome, IconLink, IconPerson, IconSearch, IconShieldCheck, IconTrendingUp, type IconProps } from '@/shared/ui/icons'
+
+/** One real icon per workspace section, shared by every organisation hub (replaces the empty-square placeholder). */
+const NAV_ICON: Record<string, (p: IconProps) => ReactNode> = {
+  overview: IconHome, home: IconHome, 'talent-search': IconSearch, requests: IconBadgeCheck, inbox: IconBadgeCheck, queue: IconBadgeCheck,
+  staff: IconPerson, compliance: IconShieldCheck, audit: IconDocument, records: IconDocument, licences: IconBriefcase,
+  schema: IconBuilding, analytics: IconTrendingUp, integrations: IconLink, settings: IconGear,
+}
 
 const HUB_LABEL: Record<string, string> = {
   business_hub: 'Business hub',
@@ -59,7 +66,7 @@ export function OrgWorkspaceShell({ title, navItems, children }: { title: string
           {navItems.map((item) => {
             const inner = (
               <>
-                <span className={`h-3.5 w-3.5 flex-none rounded ${item.active ? 'border-[1.5px] border-accent' : 'border-[1.5px] border-text-1'}`} />
+                {(() => { const Ic = NAV_ICON[item.key] ?? IconHandshake; return <Ic size={16} className={`flex-none ${item.active ? 'text-accent' : 'text-text-1'}`} /> })()}
                 <span className={`whitespace-nowrap text-xs ${item.active ? 'font-semibold text-accent' : 'text-text-1'}`}>{item.label}</span>
               </>
             )
