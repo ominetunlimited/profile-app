@@ -94,6 +94,24 @@ export function HelpCentre() {
           </div>
         )}
 
+        <section className="mt-10" aria-labelledby="specific-help">
+          <h2 id="specific-help" className="mb-3 text-[13px] font-semibold text-text-0">Get help with something specific</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              { title: 'Report a problem', body: 'Something broken or confusing? Tell us what happened and we will look at it.', to: '/feedback' },
+              { title: 'Appeal a decision', body: 'Open the record in your Trust Centre and select Dispute. A person reviews every appeal.', to: '/trust' },
+              { title: 'Security practices', body: 'How we protect your account, your documents and the verification trail.', to: '/security-practices' },
+              contact?.support_email
+                ? { title: 'Report fraud or a fake account', body: 'Email us with the profile link and what looks wrong. Do not share passwords or codes.', href: `mailto:${contact.support_email}?subject=Report%20fraud%20or%20fake%20account` }
+                : { title: 'What is new', body: 'Recent changes to PROFILE, newest first.', to: '/release-notes' },
+            ].map((c) => {
+              const cls = 'block rounded-[11px] border border-border bg-surface px-4 py-[13px] hover:border-border-strong'
+              const inner = (<><div className="mb-1 text-[13px] font-semibold text-text-0">{c.title}</div><div className="text-xs leading-relaxed text-text-1">{c.body}</div></>)
+              return 'href' in c && c.href ? <a key={c.title} href={c.href} className={cls}>{inner}</a> : <Link key={c.title} to={(c as { to: string }).to} className={cls}>{inner}</Link>
+            })}
+          </div>
+        </section>
+
         {shownContact.length > 0 && (
           <section className="mt-10 rounded-xl border border-border bg-surface p-5" aria-labelledby="contact-support">
             <h2 id="contact-support" className="mb-3 text-[13px] font-semibold text-text-0">Still need help? Contact us</h2>
