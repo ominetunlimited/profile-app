@@ -83,9 +83,10 @@ export function PublicHeader() {
       <div className="mx-auto max-w-[1360px] md:hidden">
         <div className="flex items-center gap-3 px-4 py-2.5">
           <Link to="/" className="flex flex-none items-center" aria-label="PROFILE home" onClick={close}>
-            <ProfileLogo variant="horizontal" className="h-12 w-auto" />
+            <span className="min-[400px]:hidden"><ProfileLogo variant="symbol" className="h-10 w-10" /></span>
+            <span className="hidden min-[400px]:block"><ProfileLogo variant="horizontal" className="h-12 w-auto" /></span>
           </Link>
-          <Link to="/auth?mode=signup" onClick={close} className="ms-auto flex min-h-[40px] items-center rounded-xl bg-accent-solid px-4 text-[13px] font-semibold text-white">
+          <Link to="/auth?mode=signup" onClick={close} className="ms-auto flex min-h-[40px] items-center whitespace-nowrap rounded-xl bg-accent-solid px-3 text-[13px] font-semibold text-white min-[380px]:px-4">
             {t('nav.openProfile')}
           </Link>
           <button

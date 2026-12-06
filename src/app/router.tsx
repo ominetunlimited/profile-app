@@ -12,6 +12,7 @@ import { RootErrorBoundary } from '@/screens/shared/RootErrorBoundary'
 import { PublicHero } from '@/screens/public/PublicHero'
 import { AboutSolutions } from '@/screens/public/AboutSolutions'
 import { HowItWorks } from '@/screens/public/HowItWorks'
+import { ExploreProfile } from '@/screens/public/ExploreProfile'
 import { BlogNews } from '@/screens/public/BlogNews'
 import { TrustCentre } from '@/screens/public/TrustCentre'
 import { HelpCentre } from '@/screens/public/HelpCentre'
@@ -109,6 +110,8 @@ function elementFor(route: RouteEntry): ReactElement {
       return <AboutSolutions />
     case '/how-it-works':
       return <HowItWorks />
+    case '/explore':
+      return <ExploreProfile />
     case '/blog':
       return <BlogNews />
     case '/trust':

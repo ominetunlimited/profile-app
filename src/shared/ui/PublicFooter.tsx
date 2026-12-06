@@ -7,6 +7,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[
     links: [
       { label: 'About', to: '/about' },
       { label: 'How it works', to: '/how-it-works' },
+      { label: 'Explore PROFILE', to: '/explore' },
       { label: 'Blog & News', to: '/blog' },
     ],
   },

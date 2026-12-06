@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { ProfileLogo } from '@/shared/ui/ProfileLogo'
 import { openSharedPassport, type SharedPassport } from '@/app/trustPassportShareStore'
 
 /** What someone sees when they open a Trust Passport link. No sign-in needed: the link itself is the permission, it can expire or be revoked, and every open is recorded for the owner. */
@@ -14,6 +15,10 @@ export function SharedPassportPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-[640px] px-4 py-10 sm:px-6">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <Link to="/" aria-label="PROFILE home"><ProfileLogo variant="horizontal" className="h-9 w-auto" /></Link>
+        <Link to="/how-it-works" className="text-xs font-semibold text-accent">What is PROFILE?</Link>
+      </div>
       <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-text-2">PROFILE Trust Passport</div>
       {error ? (
         <div className="mt-4 rounded-xl border border-border bg-surface p-6">
@@ -53,8 +58,12 @@ export function SharedPassportPage() {
             Shared with {passport.shared_with} on {new Date(passport.shared_at).toLocaleDateString()} ·{' '}
             {passport.expires_at ? `link expires ${new Date(passport.expires_at).toLocaleDateString()}` : 'valid until the owner revokes it'}. This opening was recorded in the owner's access log.
           </p>
+          <p className="mt-2 text-[11px] text-text-1">
+            Each confirmed record names who confirmed it. <Link to="/trust" className="font-semibold text-accent">How PROFILE verifies</Link>
+          </p>
         </div>
       )}
+      {error && <p className="mt-4 text-xs"><Link to="/" className="font-semibold text-accent">Go to PROFILE</Link></p>}
     </main>
   )
 }

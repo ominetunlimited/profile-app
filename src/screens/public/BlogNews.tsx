@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { PublicHeader } from '@/shared/ui/PublicHeader'
 import { PublicFooter } from '@/shared/ui/PublicFooter'
@@ -39,9 +40,12 @@ export function BlogNews() {
           <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface-sunken p-10 text-center">
             <p className="mb-1 font-semibold text-text-0">No {feed.toLowerCase()} posts published yet</p>
             <p className="max-w-sm text-sm text-text-1">
-              This feed is ready to receive real editorial content — nothing here is placeholder text standing in for
-              articles.
+              When we publish, you will find it here. Until then, the release notes list every recent change to PROFILE,
+              newest first.
             </p>
+            <Link to="/release-notes" className="mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-text-0">
+              Read the release notes
+            </Link>
           </div>
         ) : (
           <div className="flex flex-col gap-6">

@@ -1,3 +1,4 @@
+import { ProfileLogo } from '@/shared/ui/ProfileLogo'
 import { Link } from 'react-router-dom'
 import { PublicHeader } from '@/shared/ui/PublicHeader'
 import { PublicFooter } from '@/shared/ui/PublicFooter'
@@ -75,6 +76,7 @@ export function PublicHero() {
         <ProfileBackground className="absolute inset-0" />
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 22% 18%, var(--accent-soft), transparent 55%), radial-gradient(circle at 82% 8%, var(--trust-soft), transparent 50%)' }} />
         <div className="relative mx-auto flex max-w-[900px] flex-col items-center gap-[18px] text-center">
+          <ProfileLogo variant="symbol" className="h-16 w-16 sm:h-20 sm:w-20" />
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-[11.5px] font-medium text-text-1">
             <IconZap size={12} className="text-accent" aria-hidden />
             {t('hero.tag')}
@@ -84,19 +86,22 @@ export function PublicHero() {
             <span className="text-accent"> {headTail}</span>
           </h1>
           <p className="max-w-[62ch] text-pretty text-[clamp(15px,1.6vw,18px)] leading-relaxed text-text-1">{t('hero.subhead')}</p>
-          <div className="mt-1.5 flex flex-wrap justify-center gap-3">
-            <Link to="/auth?mode=signup" className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-accent-solid px-[22px] text-[15px] font-semibold text-white shadow-lg transition hover:opacity-90">
+          <div className="mt-1.5 flex w-full max-w-[460px] flex-wrap justify-center gap-3 sm:max-w-none">
+            <Link to="/auth?mode=signup" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] sm:w-auto bg-accent-solid px-[22px] text-[15px] font-semibold text-white shadow-lg transition hover:opacity-90">
               {t('hero.cta.primary')}
               <IconArrowRight size={17} aria-hidden />
             </Link>
-            <a href="#story" className="inline-flex h-12 items-center rounded-[10px] border border-border-strong bg-surface px-5 text-[15px] font-semibold text-text-0 transition hover:bg-surface-sunken">
+            <Link to="/auth" className="inline-flex h-12 flex-1 whitespace-nowrap items-center justify-center rounded-[10px] sm:flex-none border border-border-strong bg-surface px-5 text-[15px] font-semibold text-text-0 transition hover:bg-surface-sunken">
+              Sign In
+            </Link>
+            <Link to="/explore" className="inline-flex h-12 flex-1 whitespace-nowrap items-center justify-center rounded-[10px] sm:flex-none border border-border-strong bg-surface px-5 text-[15px] font-semibold text-text-0 transition hover:bg-surface-sunken">
               {t('hero.cta.secondary')}
-            </a>
+            </Link>
           </div>
 
           <ol aria-label="From identity to growth" className="mt-8 flex w-full max-w-[760px] items-start justify-center">
             {PATH_NODES.map((n, i) => (
-              <li key={n.label} className={`flex items-start ${i === 0 || i === PATH_NODES.length - 1 ? '' : 'flex-1'}`}>
+              <li key={n.label} className={`flex items-start ${i === PATH_NODES.length - 1 ? '' : 'flex-1'}`}>
                 <span className="flex flex-none flex-col items-center gap-2">
                   <span
                     className={`flex items-center justify-center rounded-full border-2 text-[13px] font-bold ${n.pulse ? 'profile-path-pulse' : ''}`}

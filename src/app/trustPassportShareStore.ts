@@ -95,7 +95,13 @@ export interface SharedPassport {
 export async function openSharedPassport(shareId: string): Promise<SharedPassport> {
   const { data, error } = await supabase.rpc('get_shared_passport', { p_share: shareId })
   if (error) throw new Error(error.code === 'P0002' ? 'This passport link is no longer valid.' : error.message)
-  return data as SharedPassport
+  // The link is the only permission, so anything that is not a well-formed passport is treated as an invalid link
+  // rather than rendered: a null, an empty array or a record missing its lists must never crash or hang the page.
+  const p = data as Partial<SharedPassport> | null
+  if (!p || Array.isArray(p) || typeof p.name !== 'string' || !Array.isArray(p.confirmed_records)) {
+    throw new Error('This passport link is no longer valid.')
+  }
+  return p as SharedPassport
 }
 
 export function displayPid(ownerEmail: string): string {

@@ -68,7 +68,7 @@ export const TRANSLATIONS: Record<string, Partial<Record<LanguageCode, string>>>
     ar: 'ابنِ هويتك المهنية، وحوّل عملك إلى دليل، وتحقق مما يهم، ودع الثقة — لا الاهتمام — تفتح الفرصة التالية.',
   },
   'hero.cta.primary': { en: 'Open Your PROFILE', de: 'Eröffnen Sie Ihr PROFILE', ar: 'افتح ملفك في PROFILE' },
-  'hero.cta.secondary': { en: 'See how it works', de: 'So funktioniert es', ar: 'شاهد كيف يعمل' },
+  'hero.cta.secondary': { en: 'Explore PROFILE', de: 'PROFILE entdecken', ar: 'استكشف PROFILE' },
 
   'settings.language': { en: 'Language & Region', fr: 'Langue et région', zh: '语言与地区', ar: 'اللغة والمنطقة', de: 'Sprache & Region', es: 'Idioma y región', pt: 'Idioma e região', hi: 'भाषा और क्षेत्र', ru: 'Язык и регион', ja: '言語と地域' },
 }

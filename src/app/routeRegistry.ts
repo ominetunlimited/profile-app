@@ -27,6 +27,7 @@ export const routeRegistry: RouteEntry[] = [
   // Sign In and Account Creation share one `/auth` route (mode via query param); the public Trust Centre is `/trust`.
   { path: '/', screen: 'Public Hero', gate: { kind: 'public' } },
   { path: '/about', screen: 'About & Solutions', gate: { kind: 'public' } },
+  { path: '/explore', screen: 'Explore PROFILE', gate: { kind: 'public' } },
   {
     path: '/how-it-works',
     screen: 'How PROFILE Works',
