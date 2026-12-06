@@ -47,7 +47,7 @@ export function AuthChrome({
         </div>
 
         {progress && (
-          <div className="mb-6 flex items-center gap-3 rounded-t-2xl border border-b-0 border-border bg-surface-sunken px-4 py-3">
+          <div className="flex items-center gap-3 rounded-t-2xl border border-b-0 border-border bg-surface-sunken px-4 py-3">
             <span className="flex-1 text-xs text-text-1">
               Step {progress.stepNum} of {progress.stepCount} · {progress.stepName}
             </span>

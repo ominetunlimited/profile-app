@@ -79,6 +79,19 @@ export function TrustPassport() {
           <h1 className="text-[clamp(24px,3.4vw,34px)] font-bold leading-tight tracking-tight text-text-0">Your Trust Score</h1>
         </header>
 
+        <nav aria-label="Sections of this page" className="sticky top-14 z-10 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-border bg-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-8 sm:px-8">
+          {[['passport', 'Passport'], ['dimensions', 'Dimensions'], ['calculation', 'How it is calculated'], ['tiers', 'Tiers'], ['verification', 'Verification'], ['signal-log', 'Signal log']].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}
+              className="flex-none whitespace-nowrap rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-1 hover:border-border-strong hover:text-text-0"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+
         <div className="mb-8 flex flex-col items-center gap-5 rounded-3xl border border-border bg-surface p-6 shadow-sm sm:flex-row sm:gap-10 sm:p-8">
           <TrustScoreRing trust={trust} size={168} />
           <div className="min-w-0 flex-1">
@@ -102,7 +115,7 @@ export function TrustPassport() {
             currently holds it" + Revoke) had no real equivalent. Built from
             the mockup's exact source text/structure; each open of the
             share link is recorded server-side and shown per share. */}
-        <section className="mb-8 flex flex-wrap items-start gap-6">
+        <section id="passport" className="scroll-mt-28 mb-8 flex flex-wrap items-start gap-6">
           <div className="min-w-0 flex-1 basis-[400px]">
             <h2 className="mb-1.5 font-semibold text-text-0">Trust Passport</h2>
             <p className="mb-4 max-w-[62ch] text-xs leading-relaxed text-text-1">
@@ -224,7 +237,7 @@ export function TrustPassport() {
           />
         )}
 
-        <section className="mb-8">
+        <section id="dimensions" className="scroll-mt-28 mb-8">
           <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-text-0">Trust dimensions</h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(Object.keys(TRUST_DIMENSION_LABELS) as (keyof TrustDimensions)[]).map((key) => (
@@ -241,7 +254,7 @@ export function TrustPassport() {
           </div>
         </section>
 
-        <section className="mb-8">
+        <section id="calculation" className="scroll-mt-28 mb-8">
           <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-text-0">Calculation matrix</h2>
           <p className="mb-3 text-xs text-text-1">
             Every signal below needs a real verification to contribute. Identity counts once a PROFILE reviewer approves your documents; the others count once the institution you named confirms the record. Nothing is estimated.
@@ -261,7 +274,7 @@ export function TrustPassport() {
           ))}
         </section>
 
-        <section className="mb-8">
+        <section id="tiers" className="scroll-mt-28 mb-8">
           <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-text-0">Tier ladder</h2>
           <div className="flex flex-col gap-1.5">
             {TRUST_TIERS.map((t) => (
@@ -275,7 +288,7 @@ export function TrustPassport() {
           </div>
         </section>
 
-        <section className="mb-8">
+        <section id="verification" className="scroll-mt-28 mb-8">
           <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-text-0">Verification Center</h2>
           <p className="mb-3 text-xs text-text-1">
             A request goes to the institution you name. If it has a PROFILE account it sees your request in its inbox and decides it itself;
@@ -296,7 +309,7 @@ export function TrustPassport() {
           )}
         </section>
 
-        <section>
+        <section id="signal-log" className="scroll-mt-28">
           <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-text-0">Signal log</h2>
           {trust.signals.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border-strong bg-surface-sunken p-6 text-center text-sm text-text-1">

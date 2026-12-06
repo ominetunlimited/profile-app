@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import { useChatVersion, unreadTotal } from '@/app/messageStore'
 import { listOpenJobs, useJobsCacheVersion } from '@/app/jobStore'
-import { IconBriefcase, IconDocument, IconGraduationCap, IconHandshake, IconHome, IconMedal, IconMessage, IconSeedling, type IconProps } from './icons'
+import { IconBriefcase, IconDocument, IconGraduationCap, IconHandshake, IconHome, IconMedal, IconMenu, IconMessage, IconSeedling, type IconProps } from './icons'
 
 interface RailItem {
   key: string
@@ -80,7 +80,7 @@ export function NavRail({ onOpenAll }: { onOpenAll: () => void }) {
       ))}
       <div className="mt-auto border-t border-dashed border-border-strong pt-3">
         <button type="button" onClick={onOpenAll} className="flex min-h-[42px] w-full items-center gap-2.5 rounded-xl px-2 text-start text-sm font-medium text-text-1 hover:bg-surface-sunken">
-          <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-surface-sunken text-text-1"><IconMenu16 /></span>
+          <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-surface-sunken text-text-1"><IconMenu size={16} /></span>
           <span>All of PROFILE</span>
         </button>
       </div>
@@ -88,6 +88,3 @@ export function NavRail({ onOpenAll }: { onOpenAll: () => void }) {
   )
 }
 
-function IconMenu16() {
-  return <span aria-hidden className="h-4 w-4 flex-none rounded border-[1.5px] border-text-1" />
-}
