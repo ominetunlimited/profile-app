@@ -1,12 +1,14 @@
 import { IconBuilding, IconCheck, IconPerson } from '@/shared/ui/icons'
-import { useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { UserAvatar } from '@/shared/ui/UserAvatar'
+import { loadWizardDraft, saveWizardDraft } from './wizardDraft'
+import { friendlySignUpError } from './authErrors'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthChrome } from './AuthChrome'
 import { Button } from '@/shared/ui/Button'
 import { Field, PasswordInput, SelectInput, TextInput } from '@/shared/ui/Field'
 import { COUNTRIES, ageFromDob, isOfficialDomainEmail, isValidEmail } from './countryData'
-import { CAREER_STAGE_LABELS, ONBOARDING_GOALS, journeyBranchFor, initialWizardState, type WizardState } from './accountCreationTypes'
+import { ACADEMIC_JOURNEY_OPTIONS, CAREER_STAGE_LABELS, INDEPENDENT_JOURNEY_OPTIONS, ONBOARDING_GOALS, journeyBranchFor, initialWizardState, type WizardState } from './accountCreationTypes'
 import {
   CAREER_STAGE_OPTIONS,
   INDIVIDUAL_CATEGORIES,
@@ -17,8 +19,9 @@ import {
   type Pathway,
 } from '@/app/accountTypes'
 import { useAccount } from '@/app/AccountContext'
-import { captureSession, emailIsRegistered, ensureSignedInAs, findAccountByUsername, restoreSession, saveDemoAccount } from '@/app/demoAccountStore'
-import { resizeImage, saveAvatar, saveCover } from '@/app/mediaStore'
+import { captureSession, emailIsRegistered, ensureSignedInAs, findAccountByUsername, restoreSession, saveDemoAccount, saveJourneySetup } from '@/app/demoAccountStore'
+import { resizeImage, resizeImageCover, saveAvatar, saveCover } from '@/app/mediaStore'
+import { defaultCoverFor } from '@/shared/brand/covers'
 import { followOrg } from '@/app/followStore'
 
 const INDIVIDUAL_STEP_ORDER = ['account-type', 'individual-info', 'consent', 'goals', 'profile-setup', 'journey-setup', 'done']
@@ -79,7 +82,10 @@ function PasswordRequirements({ password }: { password: string }) {
  * it for the mockup. Visual chrome (progress header, card, input styling)
  * still follows the Handoff's Account Creation screen exactly. */
 export function AccountCreationWizard() {
-  const [s, setS] = useState<WizardState>(initialWizardState)
+  const [restoredDraft] = useState(() => loadWizardDraft())
+  const [s, setS] = useState<WizardState>(() => restoredDraft ?? initialWizardState)
+  const [draftNoticeOpen, setDraftNoticeOpen] = useState(!!restoredDraft)
+  useEffect(() => { saveWizardDraft(s) }, [s])
   // A real, visible, required checkbox at the very first data-entry step —
   // on top of (not instead of) §8.6's fuller two-document ConsentStep after
   // email verification. Reported bug: the disabled Continue/Verify Email
@@ -147,7 +153,7 @@ export function AccountCreationWizard() {
       // Real failure mode now that this hits a real backend (e.g. the email
       // actually got registered a moment ago, on this device or another) —
       // send them back to fix it instead of silently stalling mid-wizard.
-      setWizardError(err instanceof Error ? err.message : 'Could not create your account. Please try again.')
+      setWizardError(friendlySignUpError(err, 'We could not finish creating your account just now. Your details are still here, so please try again in a moment.'))
       patch({ step: 'individual-info' })
       return false
     }
@@ -207,7 +213,7 @@ export function AccountCreationWizard() {
     try {
       await saveDemoAccount(s.officialEmail, s.orgPassword, newAccount)
     } catch (err) {
-      setWizardError(err instanceof Error ? err.message : 'Could not create the workspace. Please try again.')
+      setWizardError(friendlySignUpError(err, 'We could not finish creating the workspace just now. Your details are still here, so please try again in a moment.'))
       patch({ step: 'org-info' })
       return false
     }
@@ -228,6 +234,12 @@ export function AccountCreationWizard() {
       {wizardError && (
         <div role="alert" aria-live="polite" className="mb-4 rounded-lg border border-danger bg-surface-sunken p-3 text-sm text-text-0">
           {wizardError}
+        </div>
+      )}
+      {draftNoticeOpen && (
+        <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-border-strong bg-surface-sunken p-3 text-sm text-text-0">
+          <span>We kept what you had entered. Passwords are never saved, so please type yours again.</span>
+          <button type="button" onClick={() => setDraftNoticeOpen(false)} className="flex-none text-xs font-semibold text-accent">Dismiss</button>
         </div>
       )}
       {s.step === 'account-type' && (
@@ -452,7 +464,7 @@ export function AccountCreationWizard() {
           patch={patch}
           onContinue={async () => {
             if (!(await finalizeIndividualAccount())) return
-            const branch = journeyBranchFor(s.careerStage)
+            const branch = journeyBranchFor(s.careerStage, s.pathway)
             patch({ step: branch ? 'journey-setup' : 'done' })
           }}
           onBack={() => patch({ step: 'goals' })}
@@ -460,7 +472,16 @@ export function AccountCreationWizard() {
       )}
 
       {s.step === 'journey-setup' && (
-        <JourneySetupStep s={s} patch={patch} onContinue={() => patch({ step: 'done' })} onBack={() => patch({ step: 'profile-setup' })} />
+        <JourneySetupStep
+          s={s}
+          patch={patch}
+          onContinue={() => {
+            // Best effort and never blocking: the account already exists, so a failed save must not trap anyone here.
+            void saveJourneySetup(s.email, { journeyStage: s.journeyStage, fieldOfStudy: s.fieldOfStudy, craftArea: s.craftArea })
+            patch({ step: 'done' })
+          }}
+          onSkip={() => patch({ step: 'done' })}
+        />
       )}
 
       {s.step === 'done' && (
@@ -736,7 +757,8 @@ function ProfileSetupStep({
     // Real resize pipeline (mediaStore.ts) rather than a throwaway blob: URL —
     // the result is a persistable data URL, the same shape Settings' photo
     // upload already produces, so finalizeIndividualAccount can actually save it.
-    resizeImage(file, key === 'coverPhoto' ? 1600 : 480)
+    // Cover is centre-cropped to the standard 4:1 shape so it looks the same everywhere; the photo stays square.
+    (key === 'coverPhoto' ? resizeImageCover(file) : resizeImage(file, 480))
       .then((dataUrl) => patch({ [key]: dataUrl } as Partial<WizardState>))
       .catch(() => {
         // best-effort demo scaffolding — an invalid file just leaves the field empty
@@ -750,10 +772,10 @@ function ProfileSetupStep({
 
       <div className="mb-5 overflow-hidden rounded-xl border border-border">
         <label
-          className="flex h-32 cursor-pointer items-center justify-center bg-surface-sunken bg-cover bg-center"
-          style={s.coverPhoto ? { backgroundImage: `url(${s.coverPhoto})` } : undefined}
+          className="flex aspect-[4/1] min-h-[96px] w-full cursor-pointer items-end justify-end bg-surface-sunken bg-cover bg-center p-2"
+          style={{ backgroundImage: `url(${s.coverPhoto ?? defaultCoverFor(s.email.trim().toLowerCase() || s.legalName)})` }}
         >
-          {!s.coverPhoto && <span className="text-xs font-medium text-text-1">Add a cover image (1500×400px+)</span>}
+          <span className="rounded-full bg-black/55 px-3 py-1 text-[11px] font-semibold text-white">{s.coverPhoto ? 'Change cover' : 'Starting cover. Tap to use your own'}</span>
           <input type="file" accept="image/*" className="hidden" onChange={(e) => handlePhoto(e, 'coverPhoto')} />
         </label>
         <div className="flex items-center gap-3.5 bg-surface p-4">
@@ -789,14 +811,14 @@ function ProfileSetupStep({
         request it.
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={!canContinue} onClick={onContinue}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Button className="w-full sm:w-auto" disabled={!canContinue} onClick={onContinue}>
           Continue
         </Button>
-        <Button variant="secondary" onClick={onContinue}>
+        <Button variant="secondary" className="w-full sm:w-auto" onClick={onContinue}>
           Skip for now
         </Button>
-        <Button variant="secondary" onClick={onBack}>
+        <Button variant="ghost" className="w-full border border-border-strong sm:w-auto" onClick={onBack}>
           Back
         </Button>
       </div>
@@ -808,27 +830,16 @@ function JourneySetupStep({
   s,
   patch,
   onContinue,
-  onBack,
+  onSkip,
 }: {
   s: WizardState
   patch: (p: Partial<WizardState>) => void
   onContinue: () => void
-  onBack: () => void
+  onSkip: () => void
 }) {
-  const branch = journeyBranchFor(s.careerStage)
-  const academicOptions = [
-    'Foundation / Pre-university',
-    'Year 1 (Bachelor’s / Poly / Diploma)',
-    'Year 2',
-    'Year 3',
-    'Final Year',
-    'Master’s — Year 1',
-    'Master’s — Final Year',
-    'PhD — Early Stage',
-    'PhD — Final Stage',
-    'Postgraduate Diploma',
-  ]
-  const independentOptions = ['Just starting out', 'Building a body of work', 'Already taking on clients or selling']
+  const branch = journeyBranchFor(s.careerStage, s.pathway)
+  const academicOptions = ACADEMIC_JOURNEY_OPTIONS
+  const independentOptions = INDEPENDENT_JOURNEY_OPTIONS
 
   return (
     <div>
@@ -865,8 +876,10 @@ function JourneySetupStep({
         <Button className="w-full sm:w-auto" disabled={!s.journeyStage} onClick={onContinue}>
           Continue
         </Button>
-        <Button variant="ghost" className="w-full border border-border-strong sm:w-auto" onClick={onBack}>
-          Back
+        {/* No Back here on purpose: the account already exists, so going back to re-submit it could only fail.
+            Skipping is always allowed; this is guidance, not a gate (§8.9). */}
+        <Button variant="ghost" className="w-full border border-border-strong sm:w-auto" onClick={onSkip}>
+          Skip for now
         </Button>
       </div>
     </div>

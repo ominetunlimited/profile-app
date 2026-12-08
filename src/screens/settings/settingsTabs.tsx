@@ -5,7 +5,9 @@ import { useAccount } from '@/app/AccountContext'
 import { hubForOrgType, ORG_TRUST_STATUS_LABEL } from '@/app/accountTypes'
 import { useLanguage } from '@/app/LanguageContext'
 import { LANGUAGES, type LanguageCode } from '@/app/i18n'
-import { changePassword, getAccountVisibility, setAccountVisibility, updateDemoAccount, useAccountsCacheVersion, type ProfileVisibility } from '@/app/demoAccountStore'
+import type { CareerStage } from '@/app/accountTypes'
+import { ACADEMIC_JOURNEY_OPTIONS, CAREER_STAGE_LABELS, INDEPENDENT_JOURNEY_OPTIONS, journeyBranchFor } from '@/screens/auth/accountCreationTypes'
+import { changePassword, getAccountVisibility, getJourneySetup, saveJourneySetup, setAccountVisibility, updateDemoAccount, useAccountsCacheVersion, type ProfileVisibility } from '@/app/demoAccountStore'
 import { listActivities, ownerKey } from '@/app/activityStore'
 import { confirmTotpEnrollment, listTotpFactors, removeTotpFactor, startTotpEnrollment, type TotpEnrollment, type TotpFactor } from '@/app/mfaStore'
 import { listVerificationRequests } from '@/app/verificationRequestStore'
@@ -406,30 +408,70 @@ export function CvExportTab() {
   )
 }
 
-/** §25 SETTINGS_TABS.CareerJourney */
+/** §25 SETTINGS_TABS.CareerJourney — career stage (all twenty, §50.9.1) plus the journey sub-stage (§8.8.1). */
 export function CareerJourneyTab() {
   const { account, setAccount } = useAccount()
-  const [saved, setSaved] = useState(false)
+  const cacheVersion = useAccountsCacheVersion()
+  const individual = account?.accountType === 'individual' ? account : null
+  const saved0 = individual ? getJourneySetup(individual.email) : { journeyStage: '', fieldOfStudy: '', craftArea: '' }
+  const [journeyStage, setJourneyStage] = useState(saved0.journeyStage)
+  const [fieldOfStudy, setFieldOfStudy] = useState(saved0.fieldOfStudy)
+  const [craftArea, setCraftArea] = useState(saved0.craftArea)
+  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
+  // Pick up values that arrive after the first render (the accounts cache loads asynchronously).
+  useEffect(() => {
+    if (!individual) return
+    const v = getJourneySetup(individual.email)
+    setJourneyStage(v.journeyStage); setFieldOfStudy(v.fieldOfStudy); setCraftArea(v.craftArea)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cacheVersion])
+  if (!individual) return <Section title="Career journey"><p className="pt-2 text-sm text-text-1">Career stage applies to individual accounts.</p></Section>
+
+  const branch = journeyBranchFor(individual.careerStage ?? null, individual.pathway)
+  const flash = (text: string, ok: boolean) => { setMessage({ text, ok }); setTimeout(() => setMessage(null), 3000) }
+
   async function changeStage(value: string) {
-    if (!account || account.accountType !== 'individual') return
-    const updated = { ...account, careerStage: (value || undefined) as typeof account.careerStage }
+    const updated = { ...individual!, careerStage: (value || undefined) as CareerStage | undefined }
     setAccount(updated)
-    await updateDemoAccount(account.email, updated)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    await updateDemoAccount(individual!.email, updated)
+    flash('Career stage saved.', true)
   }
+  async function saveJourney() {
+    const ok = await saveJourneySetup(individual!.email, { journeyStage, fieldOfStudy, craftArea })
+    flash(ok ? 'Journey saved.' : 'Could not save your journey yet. Please try again later.', ok)
+  }
+
   return (
     <Section title="Career journey">
-      <div className="flex flex-col gap-3 pt-2">
+      <div className="flex flex-col gap-4 pt-2">
         <Field label="Career stage">
-          <SelectInput value={account?.accountType === 'individual' ? account.careerStage ?? '' : ''} onChange={(e) => void changeStage(e.target.value)}>
+          <SelectInput value={individual.careerStage ?? ''} onChange={(e) => void changeStage(e.target.value)}>
             <option value="">Not set</option>
-            <option value="student">Student</option>
-            <option value="professional">Professional</option>
-            <option value="freelancer">Freelancer</option>
+            {(Object.keys(CAREER_STAGE_LABELS) as (keyof typeof CAREER_STAGE_LABELS)[]).map((k) => (
+              <option key={k} value={k}>{CAREER_STAGE_LABELS[k]}</option>
+            ))}
           </SelectInput>
         </Field>
-        <p className="text-xs text-text-1">Update as you progress — set once at onboarding, editable here anytime.{saved && <span className="ms-2 text-success">Saved.</span>}</p>
+        {branch && (
+          <>
+            <Field label={branch === 'academic' ? 'Where are you in your studies?' : 'Where are you in building your craft?'}>
+              <SelectInput value={journeyStage} onChange={(e) => setJourneyStage(e.target.value)}>
+                <option value="">Not set</option>
+                {(branch === 'academic' ? ACADEMIC_JOURNEY_OPTIONS : INDEPENDENT_JOURNEY_OPTIONS).map((o) => <option key={o} value={o}>{o}</option>)}
+              </SelectInput>
+            </Field>
+            {branch === 'academic' ? (
+              <Field label="Field of study"><TextInput value={fieldOfStudy} onChange={(e) => setFieldOfStudy(e.target.value)} placeholder="e.g. Civil Engineering" /></Field>
+            ) : (
+              <Field label="Craft or trade area"><TextInput value={craftArea} onChange={(e) => setCraftArea(e.target.value)} placeholder="e.g. Furniture making" /></Field>
+            )}
+            <div><Button onClick={() => void saveJourney()}>Save my journey</Button></div>
+          </>
+        )}
+        <p className="text-xs text-text-1" aria-live="polite">
+          Update this as you progress. It only chooses which guidance you see first; it is never used to rank you.
+          {message && <span className={`ms-2 font-semibold ${message.ok ? 'text-success' : 'text-danger'}`}>{message.text}</span>}
+        </p>
       </div>
     </Section>
   )

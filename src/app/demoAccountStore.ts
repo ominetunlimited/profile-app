@@ -51,6 +51,10 @@ interface AccountRow {
   org_role: string | null
   avatar_url?: string | null
   cover_url?: string | null
+  // 0029_journey_setup.sql. Optional: absent until that migration is applied.
+  journey_stage?: string | null
+  field_of_study?: string | null
+  craft_area?: string | null
   profile_visibility?: ProfileVisibility
 }
 
@@ -430,4 +434,32 @@ export async function changePassword(email: string, currentPassword: string, new
   if (reauthError) return false
   const { error } = await supabase.auth.updateUser({ password: newPassword })
   return !error
+}
+
+/** §8.8.1 Journey Setup values for one account, read from the accounts cache. Empty strings when not set. */
+export function getJourneySetup(email: string): { journeyStage: string; fieldOfStudy: string; craftArea: string } {
+  const target = email.trim().toLowerCase()
+  const row = cache.find((r) => r.email.toLowerCase() === target)
+  return { journeyStage: row?.journey_stage ?? '', fieldOfStudy: row?.field_of_study ?? '', craftArea: row?.craft_area ?? '' }
+}
+
+/**
+ * Saves Journey Setup. Deliberately a narrow, separate update rather than part of account creation:
+ * if migration 0029 has not been applied yet the database rejects the unknown columns, and that must
+ * never be able to break registration. Returns false (and logs) instead of throwing.
+ */
+export async function saveJourneySetup(email: string, values: { journeyStage: string; fieldOfStudy: string; craftArea: string }): Promise<boolean> {
+  const patch = {
+    journey_stage: values.journeyStage.trim() || null,
+    field_of_study: values.fieldOfStudy.trim() || null,
+    craft_area: values.craftArea.trim() || null,
+  }
+  const { data, error } = await supabase.from('accounts').update(patch).eq('email', email.trim().toLowerCase()).select().maybeSingle()
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.warn('[journey-setup] not saved (has migration 0029 been applied?)', error.message)
+    return false
+  }
+  if (data) upsertCacheRow(data as AccountRow)
+  return true
 }

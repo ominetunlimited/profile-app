@@ -150,9 +150,25 @@ export const CAREER_STAGE_LABELS: Record<CareerStage, string> = {
 }
 
 /** §8.8.1 — which journey-setup branch a careerStage triggers. */
-export function journeyBranchFor(careerStage: CareerStage | null): 'academic' | 'independent' | null {
-  if (!careerStage) return null
-  if (['learner', 'student', 'undergraduate', 'technical_vocational_learner'].includes(careerStage)) return 'academic'
-  if (careerStage === 'freelancer') return 'independent'
+export function journeyBranchFor(careerStage: CareerStage | null, pathway?: 'professional' | 'competence' | 'hybrid' | null): 'academic' | 'independent' | null {
+  if (careerStage && ['learner', 'student', 'undergraduate', 'technical_vocational_learner'].includes(careerStage)) return 'academic'
+  // §8.8.1: the Competence pathway with no institution is a first-class branch, not a fallback for people
+  // who happened to pick 'freelancer'. A tradesperson, artisan or creative gets the same journey setup.
+  if (careerStage === 'freelancer' || pathway === 'competence') return 'independent'
   return null
 }
+
+/** §8.8.1 / §50.9.5a journey sub-stages. One list, used by sign-up and by Settings so they cannot drift apart. */
+export const ACADEMIC_JOURNEY_OPTIONS = [
+  'Foundation / Pre-university',
+  'Year 1 (Bachelor’s / Poly / Diploma)',
+  'Year 2',
+  'Year 3',
+  'Final Year',
+  'Master’s — Year 1',
+  'Master’s — Final Year',
+  'PhD — Early Stage',
+  'PhD — Final Stage',
+  'Postgraduate Diploma',
+]
+export const INDEPENDENT_JOURNEY_OPTIONS = ['Just starting out', 'Building a body of work', 'Already taking on clients or selling']
