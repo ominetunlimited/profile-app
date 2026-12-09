@@ -1,4 +1,4 @@
-import { IconBuilding, IconCheck, IconPerson } from '@/shared/ui/icons'
+import { IconBuilding, IconCheck, IconPerson, IconShieldCheck } from '@/shared/ui/icons'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { loadWizardDraft, saveWizardDraft } from './wizardDraft'
@@ -301,8 +301,8 @@ export function AccountCreationWizard() {
             </Field>
           </div>
           <div className="mb-5 rounded-lg border border-border bg-surface-sunken p-3.5 text-xs leading-relaxed text-text-1">
-            A PROFILE team member confirms the domain before the workspace goes live — until then it's{' '}
-            <span className="font-mono font-semibold">user_submitted</span>.
+            A PROFILE team member confirms your organisation's domain before the workspace goes live. Until then it is
+            marked <span className="font-semibold text-text-0">awaiting confirmation</span>, and you can already sign in and set things up.
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Button className="w-full sm:w-auto" disabled={!orgValid} onClick={() => patch({ step: 'org-consent' })}>
@@ -892,12 +892,13 @@ function OrgDoneStep({ orgType }: { orgType: OrganisationType }) {
   return (
     <div className="text-center">
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border-2 border-warning bg-surface-sunken text-2xl font-bold text-warning">
-        ◷
+        <IconShieldCheck size={26} />
       </div>
       <h1 className="mb-2 text-2xl font-bold tracking-tight text-text-0">Submitted for review</h1>
       <p className="mb-6 text-sm leading-relaxed text-text-1">
         Your {orgType} workspace request is in. A PROFILE team member confirms your organisation's domain before
-        the workspace goes live — this usually takes 2–5 business days.
+        the workspace goes live. You can go to your workspace now and start setting things up. Its status is shown
+        there until it is confirmed.
       </p>
       <Link to={workspacePath} className="inline-flex min-h-[44px] items-center rounded-lg bg-accent-solid px-5 text-sm font-semibold text-white">
         Go to your workspace

@@ -1,3 +1,4 @@
+import { friendlyActionError } from '@/shared/friendlyError'
 import { useEffect, useState } from 'react'
 import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { Link } from 'react-router-dom'
@@ -33,7 +34,7 @@ import {
   type VerificationModuleKey,
   type VerificationRequest,
 } from '@/app/verificationRequestStore'
-import { displayPid, listSharesFor, opensFor, revokePassportShare, shareLink, shareTrustPassport, type PassportAccessExpiry, useSharesVersion } from '@/app/trustPassportShareStore'
+import { displayPid, listSharesFor, opensFor, revokePassportShare, shareLink, shareTrustPassport, type PassportAccessExpiry, type PassportShare, useSharesVersion } from '@/app/trustPassportShareStore'
 
 /**
  * §4.5 Trust Score Schema + §12.6 Trust Passport — the real, in-app,
@@ -198,12 +199,7 @@ export function TrustPassport() {
                         {s.expiresAt ? `expires ${new Date(s.expiresAt).toLocaleDateString()}` : 'until revoked'}
                       </div>
                     </div>
-                    <button
-                      onClick={() => void navigator.clipboard?.writeText(window.location.origin + shareLink(s.id))}
-                      className="flex-none rounded-lg border border-border-strong px-2.5 py-1 text-[11px] font-semibold text-text-0"
-                    >
-                      Copy link
-                    </button>
+                    <CopyLinkButton url={shareLink(s.id)} />
                     <button
                       onClick={() => {
                         revokePassportShare(s.id, owner)
@@ -230,10 +226,7 @@ export function TrustPassport() {
         {shareModalOpen && (
           <ShareModal
             onClose={() => setShareModalOpen(false)}
-            onShare={(sharedWith, accessExpiry) => {
-              shareTrustPassport(owner, sharedWith, accessExpiry)
-              setShareModalOpen(false)
-            }}
+            onShare={(sharedWith, accessExpiry) => shareTrustPassport(owner, sharedWith, accessExpiry)}
           />
         )}
 
@@ -420,7 +413,7 @@ function VerificationSubmitForm({ owner }: { owner: string }) {
               const asset = await uploadMediaAsset({ file, ownerEmail: owner, targetType: 'credential', targetId: crypto.randomUUID() })
               setDocument(asset)
             } catch (err) {
-              setUploadError(err instanceof Error ? err.message : 'Could not upload this document.')
+              setUploadError(friendlyActionError(err, 'We could not upload this document. Check the file is an image or a PDF and try again.'))
             } finally {
               setUploading(false)
             }
@@ -428,7 +421,7 @@ function VerificationSubmitForm({ owner }: { owner: string }) {
           className="text-xs text-text-1"
         />
         {uploading && <p className="mt-1 text-xs text-text-2">Uploading…</p>}
-        {document && !uploading && <p className="mt-1 text-xs text-success">Uploaded — {document.copyrightId}</p>}
+        {document && !uploading && <p className="mt-1 text-xs text-success">Document attached.</p>}
       </Field>
       {issuerName.trim() && (
         <p className="text-xs text-text-1">
@@ -464,7 +457,7 @@ function VerificationSubmitForm({ owner }: { owner: string }) {
             setIssuerName('')
             setDocument(null)
           } catch (e) {
-            setSubmitError((e as Error).message)
+            setSubmitError(friendlyActionError(e, 'We could not send this request just now. Nothing was lost, so please try again in a moment.'))
           }
           setSubmitting(false)
         }}
@@ -541,57 +534,102 @@ const EXPIRY_OPTIONS: { value: PassportAccessExpiry; label: string }[] = [
   { value: 'until_revoked', label: 'Until revoked' },
 ]
 
-function ShareModal({ onClose, onShare }: { onClose: () => void; onShare: (sharedWith: string, accessExpiry: PassportAccessExpiry) => void }) {
+/** Copies a link and says so. If the browser blocks the clipboard, the link is shown so it can be copied by hand. */
+function CopyLinkButton({ url, large }: { url: string; large?: boolean }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setState('copied')
+      setTimeout(() => setState('idle'), 2200)
+    } catch {
+      setState('manual')
+    }
+  }
+  return (
+    <span className="flex flex-none flex-col items-end gap-1" aria-live="polite">
+      <button onClick={() => void copy()} className={`rounded-lg border border-border-strong font-semibold text-text-0 ${large ? 'px-3.5 py-2 text-sm' : 'px-2.5 py-1 text-[11px]'}`}>
+        {state === 'copied' ? 'Copied' : 'Copy link'}
+      </button>
+      {state === 'manual' && large && <span className="text-[11px] text-text-1">Your browser blocked copying. Select the link above and copy it.</span>}
+      {state === 'manual' && !large && (
+        <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Passport link" className="w-56 rounded-md border border-border-strong bg-surface px-2 py-1 font-mono text-[11px] text-text-0" />
+      )}
+    </span>
+  )
+}
+
+function ShareModal({ onClose, onShare }: { onClose: () => void; onShare: (sharedWith: string, accessExpiry: PassportAccessExpiry) => PassportShare }) {
   const [sharedWith, setSharedWith] = useState('')
   const [accessExpiry, setAccessExpiry] = useState<PassportAccessExpiry>('30_days')
+  const [created, setCreated] = useState<PassportShare | null>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   return (
     <div role="presentation" onClick={onClose} className="fixed inset-0 z-[200] flex items-center justify-center bg-[rgba(6,14,28,0.55)] p-5 backdrop-blur-[2px]">
-      <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="max-h-[88vh] w-[min(460px,100%)] overflow-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-        <div className="mb-2 text-[17px] font-semibold text-text-0">Share your Trust Passport</div>
-        <p className="mb-4 text-sm leading-relaxed text-text-1">
-          They will see your verified records, credentials and score — and nothing else. You can withdraw access at
-          any time.
-        </p>
-        <label className="mb-3.5 flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-text-0">Share with</span>
-          <input
-            autoFocus
-            value={sharedWith}
-            onChange={(e) => setSharedWith(e.target.value)}
-            placeholder="Organisation or email address"
-            className="h-[42px] rounded-lg border border-border-strong bg-surface px-3 text-sm text-text-0 outline-none focus-visible:border-accent"
-          />
-        </label>
-        <div className="mb-4 flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-text-0">Access expires</span>
-          <div className="flex flex-wrap gap-1.5">
-            {EXPIRY_OPTIONS.map((opt) => (
+      <div role="dialog" aria-modal="true" aria-labelledby="share-title" onClick={(e) => e.stopPropagation()} className="max-h-[88vh] w-[min(460px,100%)] overflow-auto rounded-2xl border border-border bg-surface p-5 shadow-xl">
+        {created ? (
+          <>
+            <div id="share-title" className="mb-2 text-[17px] font-semibold text-text-0">Your passport link is ready</div>
+            <p className="mb-3 text-sm leading-relaxed text-text-1">
+              Nothing has been sent to {created.sharedWith} yet. Send them this link yourself. Anyone who has it can open the passport
+              until it expires or you revoke it, and every opening shows in your access log.
+            </p>
+            <input readOnly value={shareLink(created.id)} onFocus={(e) => e.currentTarget.select()} aria-label="Passport link" className="mb-3 h-[42px] w-full rounded-lg border border-border-strong bg-surface-sunken px-3 font-mono text-xs text-text-0" />
+            <div className="flex flex-wrap items-start justify-end gap-2">
+              <CopyLinkButton url={shareLink(created.id)} large />
+              <button onClick={onClose} className="rounded-lg bg-accent-solid px-3.5 py-2 text-sm font-semibold text-white">Done</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div id="share-title" className="mb-2 text-[17px] font-semibold text-text-0">Share your Trust Passport</div>
+            <p className="mb-4 text-sm leading-relaxed text-text-1">
+              They will see your verified records, credentials and score, and nothing else. You can withdraw access at any time.
+            </p>
+            <label className="mb-3.5 flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-text-0">Share with</span>
+              <input
+                autoFocus
+                value={sharedWith}
+                onChange={(e) => setSharedWith(e.target.value)}
+                placeholder="Organisation or email address"
+                className="h-[42px] rounded-lg border border-border-strong bg-surface px-3 text-sm text-text-0 outline-none focus-visible:border-accent"
+              />
+              <span className="text-[11px] text-text-1">This is a label for your own records and for the recipient to see on the passport. It does not send anything.</span>
+            </label>
+            <div className="mb-4 flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-text-0">Access expires</span>
+              <div className="flex flex-wrap gap-1.5">
+                {EXPIRY_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => setAccessExpiry(opt.value)}
+                    aria-pressed={accessExpiry === opt.value}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${accessExpiry === opt.value ? 'bg-accent-solid text-white' : 'border border-border-strong text-text-0'}`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button onClick={onClose} className="rounded-lg border border-border-strong px-3.5 py-2 text-sm font-semibold text-text-0">Cancel</button>
               <button
-                key={opt.value}
-                onClick={() => setAccessExpiry(opt.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${accessExpiry === opt.value ? 'bg-accent-solid text-white' : 'border border-border-strong text-text-1'}`}
+                disabled={!sharedWith.trim()}
+                onClick={() => setCreated(onShare(sharedWith.trim(), accessExpiry))}
+                className="rounded-lg bg-accent-solid px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
-                {opt.label}
+                Create link
               </button>
-            ))}
-          </div>
-        </div>
-        <div className="mb-4 rounded-lg border border-border bg-surface-sunken p-3 text-xs leading-relaxed text-text-1">
-          They will be told who shared it and when. Every time they open it, you see it in your access log.
-        </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          <button onClick={onClose} className="rounded-lg border border-border-strong px-3.5 py-2 text-sm font-semibold text-text-0">
-            Cancel
-          </button>
-          <button
-            disabled={!sharedWith.trim()}
-            onClick={() => onShare(sharedWith.trim(), accessExpiry)}
-            className="rounded-lg bg-accent-solid px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            Share passport
-          </button>
-        </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
