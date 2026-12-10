@@ -31,8 +31,11 @@ alter table public.jobs enable row level security;
 
 -- Job listings are the public "storefront" of Opportunity Hub — anyone
 -- (including anon, matching §17 Discover/Search) can browse open jobs.
+drop policy if exists jobs_select_public on public.jobs;
 create policy jobs_select_public on public.jobs for select using (true);
+drop policy if exists jobs_insert_org on public.jobs;
 create policy jobs_insert_org on public.jobs for insert with check (org_email = current_account_email());
+drop policy if exists jobs_update_org on public.jobs;
 create policy jobs_update_org on public.jobs for update using (org_email = current_account_email());
 
 create table if not exists public.applications (
@@ -61,8 +64,10 @@ alter table public.applications enable row level security;
 
 -- Visible to the applicant themselves and the hiring org — never a third
 -- party, and never every applicant to every other applicant.
+drop policy if exists applications_select_applicant_or_org on public.applications;
 create policy applications_select_applicant_or_org on public.applications for select
   using (applicant_email = current_account_email() or org_email = current_account_email());
+drop policy if exists applications_insert_applicant on public.applications;
 create policy applications_insert_applicant on public.applications for insert
   with check (applicant_email = current_account_email());
 -- The org drives the hiring pipeline (status/interview_slot); the applicant
@@ -70,6 +75,7 @@ create policy applications_insert_applicant on public.applications for insert
 -- layer's withdrawApplication, which always sets status='withdrawn' —
 -- RLS itself can't distinguish "which column changed" without a trigger,
 -- and a self-withdraw is low-risk enough not to need one yet).
+drop policy if exists applications_update_applicant_or_org on public.applications;
 create policy applications_update_applicant_or_org on public.applications for update
   using (applicant_email = current_account_email() or org_email = current_account_email());
 

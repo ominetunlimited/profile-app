@@ -40,6 +40,7 @@ alter table public.platform_admins enable row level security;
 
 -- Anyone can read their own row — this is how a signed-in user finds out
 -- they ARE (or are not) a platform admin at all.
+drop policy if exists platform_admins_select_self on public.platform_admins;
 create policy platform_admins_select_self on public.platform_admins
   for select using (id = auth.uid());
 
@@ -47,11 +48,15 @@ create policy platform_admins_select_self on public.platform_admins
 -- Roles screen). The very first row (the seeded master admin) is inserted
 -- via the service_role key directly, which bypasses RLS entirely — there is
 -- no other way to satisfy is_super_admin() before any row exists.
+drop policy if exists platform_admins_select_super on public.platform_admins;
 create policy platform_admins_select_super on public.platform_admins
   for select using (is_super_admin());
+drop policy if exists platform_admins_insert_super on public.platform_admins;
 create policy platform_admins_insert_super on public.platform_admins
   for insert with check (is_super_admin());
+drop policy if exists platform_admins_update_super on public.platform_admins;
 create policy platform_admins_update_super on public.platform_admins
   for update using (is_super_admin());
+drop policy if exists platform_admins_delete_super on public.platform_admins;
 create policy platform_admins_delete_super on public.platform_admins
   for delete using (is_super_admin());

@@ -39,6 +39,7 @@ alter table public.media_assets enable row level security;
 -- visibility rule exactly (same EXISTS shape as comments_select_via_activity
 -- in 0001_init.sql). 'credential' rows are owner-only (identity documents
 -- are never public).
+drop policy if exists media_assets_select_via_target on public.media_assets;
 create policy media_assets_select_via_target on public.media_assets for select
   using (
     (target_type = 'activity' and exists (
@@ -58,8 +59,10 @@ create policy media_assets_select_via_target on public.media_assets for select
     or (target_type = 'credential' and owner_email = current_account_email())
   );
 
+drop policy if exists media_assets_insert_self on public.media_assets;
 create policy media_assets_insert_self on public.media_assets for insert
   with check (owner_email = current_account_email());
+drop policy if exists media_assets_delete_self on public.media_assets;
 create policy media_assets_delete_self on public.media_assets for delete
   using (owner_email = current_account_email());
 
