@@ -56,6 +56,7 @@ export function CareerGrowthPage() {
         </section>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <GrowthCard title="Growth Journey" body="Your next steps and your record over time." to="/career-growth/journey" />
           <GrowthCard title="Learning" body="Courses and progress." to="/learn" />
           <GrowthCard title="CV & Portfolio" body="Keep your evidence current." to="/career/cv/executive" />
           <GrowthCard title="Opportunities" body="Roles matched to your record." to="/opportunities" />

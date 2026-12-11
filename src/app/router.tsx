@@ -79,6 +79,7 @@ import { AdsCentrePage } from '@/screens/ads/AdsCentrePage'
 import { CredentialHub } from '@/screens/more/CredentialHub'
 import { AnalyticsPage } from '@/screens/more/AnalyticsPage'
 import { CareerGrowthPage } from '@/screens/more/CareerGrowthPage'
+import { GrowthJourneyPage } from '@/screens/more/GrowthJourneyPage'
 import { CollaborationHub } from '@/screens/more/CollaborationHub'
 import { DeveloperPlatform } from '@/screens/more/DeveloperPlatform'
 import { ApiCentre } from '@/screens/more/ApiCentre'
@@ -298,6 +299,12 @@ function elementFor(route: RouteEntry): ReactElement {
       return (
         <RequireAuthenticated>
           <AnalyticsPage />
+        </RequireAuthenticated>
+      )
+    case '/career-growth/journey':
+      return (
+        <RequireAuthenticated>
+          <GrowthJourneyPage />
         </RequireAuthenticated>
       )
     case '/career-growth':

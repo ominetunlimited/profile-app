@@ -32,8 +32,12 @@ import { listStaffFor } from './orgStaffStore'
 import { listSchemas } from './schemaStore'
 import { isBlockedByMe } from './messageStore'
 import { listFeedback } from './recommendationFeedbackStore'
+import { getJourneySetup } from './demoAccountStore'
+import { referencesAboutMe } from './referenceStore'
+import { listItemsForOwner } from './storeItemStore'
+import { nextJourneyAction } from './growthJourney'
 
-export type RecKind = 'profile' | 'verification' | 'evidence' | 'skill' | 'opportunity' | 'connection' | 'community' | 'learning' | 'organisation'
+export type RecKind = 'journey' | 'profile' | 'verification' | 'evidence' | 'skill' | 'opportunity' | 'connection' | 'community' | 'learning' | 'organisation'
 
 export interface Recommendation {
   /** Stable id used for dismiss/acted feedback, e.g. "opportunity:<jobId>". */
@@ -50,6 +54,7 @@ export interface Recommendation {
 }
 
 export const KIND_LABEL: Record<RecKind, string> = {
+  journey: 'Growth Journey',
   profile: 'Profile',
   verification: 'Verification',
   evidence: 'Evidence',
@@ -85,12 +90,12 @@ function segmentOf(account: Account): Segment {
 
 /** Per-segment emphasis on each kind (1 = neutral). Small, readable nudges. */
 const WEIGHTS: Record<Segment, Partial<Record<RecKind, number>>> = {
-  learner: { learning: 1.3, community: 1.1, opportunity: 0.9, connection: 1.0, verification: 0.9 },
+  learner: { journey: 1.3, learning: 1.3, community: 1.1, opportunity: 0.9, connection: 1.0, verification: 0.9 },
   early_career: { opportunity: 1.25, learning: 1.15, profile: 1.1, evidence: 1.1 },
   professional: { opportunity: 1.1, connection: 1.15, verification: 1.1, skill: 1.1 },
-  trades: { verification: 1.25, community: 1.2, evidence: 1.1, learning: 0.9 },
-  independent: { evidence: 1.2, connection: 1.15, community: 1.1, learning: 1.05 },
-  researcher: { community: 1.2, evidence: 1.1, connection: 1.1, opportunity: 0.9 },
+  trades: { journey: 1.2, verification: 1.25, community: 1.2, evidence: 1.1, learning: 0.9 },
+  independent: { journey: 1.2, evidence: 1.2, connection: 1.15, community: 1.1, learning: 1.05 },
+  researcher: { journey: 1.15, community: 1.2, evidence: 1.1, connection: 1.1, opportunity: 0.9 },
   org_institution: { organisation: 1.3, verification: 1.1 },
   org_business: { organisation: 1.3, opportunity: 0.8 },
   org_regulatory: { organisation: 1.3 },
@@ -404,7 +409,36 @@ const organisation: Gen = (s) => {
   return out
 }
 
-const GENERATORS: Gen[] = [individualProfile, individualEvidence, individualVerification, opportunities, skillGaps, people, communities, learning, organisation]
+/**
+ * §50.9.11: the next unchecked step of the person's Strategic Growth Journey, as an ordinary recommendation,
+ * so it is ranked, explained, dismissable and learned from like every other. It only exists when the person
+ * chose a journey stage, and what counts as "done" comes from their real records (see growthJourney.ts).
+ */
+const journey: Gen = (s) => {
+  if (s.account.accountType !== 'individual') return []
+  const { journeyStage } = getJourneySetup(s.email)
+  if (!journeyStage) return []
+  const next = nextJourneyAction(journeyStage, {
+    activities: listActivities(s.email),
+    verifications: listVerificationRequests(s.email),
+    references: referencesAboutMe(s.email),
+    applications: listApplicationsFor(s.email),
+    storeItems: listItemsForOwner(s.email),
+  })
+  if (!next) return []
+  return [{
+    key: `journey:${next.stage}:${next.label}`,
+    kind: 'journey',
+    title: next.label,
+    reason: `${next.prompt} This is the next step for where you said you are: ${next.stage}.`,
+    signals: [`Journey stage: ${next.stage}`, 'Chosen by you in Settings'],
+    score: 72,
+    to: next.to,
+    cta: 'Take this step',
+  }]
+}
+
+const GENERATORS: Gen[] = [individualProfile, individualEvidence, individualVerification, journey, opportunities, skillGaps, people, communities, learning, organisation]
 
 // --- Ranking -------------------------------------------------------------
 export function recommend(account: Account | null, limit = 6): Recommendation[] {

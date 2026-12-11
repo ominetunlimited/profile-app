@@ -282,6 +282,7 @@ export const routeRegistry: RouteEntry[] = [
   { path: '/credentials', screen: 'Credential Hub', gate: { kind: 'authenticated' }, },
   { path: '/analytics', screen: 'Analytics', gate: { kind: 'authenticated' }, },
   { path: '/career-growth', screen: 'Career Growth', gate: { kind: 'authenticated' }, },
+  { path: '/career-growth/journey', screen: 'Professional Growth Journey', gate: { kind: 'authenticated' } },
   { path: '/collaboration', screen: 'Collaboration Hub', gate: { kind: 'authenticated' }, },
   { path: '/developer-platform', screen: 'Developer Platform', gate: { kind: 'public' }, },
   { path: '/api-centre', screen: 'API Centre', gate: { kind: 'public' }, },
