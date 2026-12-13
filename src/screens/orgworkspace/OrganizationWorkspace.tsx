@@ -8,7 +8,7 @@ import { listStaffFor, useOrgStaffVersion } from '@/app/orgStaffStore'
 import { OrgWorkspaceShell, type OrgNavItem } from './OrgWorkspaceShell'
 import { useAccount } from '@/app/AccountContext'
 import { orgRoleCan, canAccessRecruiterHub } from '@/app/accountTypes'
-import { IconBriefcase, IconBadgeCheck, IconPerson, IconLink, IconArrowRight } from '@/shared/ui/icons'
+import { IconBriefcase, IconBadgeCheck, IconPerson, IconLink, IconArrowRight, IconHandshake } from '@/shared/ui/icons'
 import { ownerKey, listActivities } from '@/app/activityStore'
 import { followerCount } from '@/app/followStore'
 import { listJobsByOrg } from '@/app/jobStore'
@@ -75,6 +75,7 @@ export function OrganizationWorkspace() {
                   : null,
                 { key: 'verify', Icon: IconBadgeCheck, title: 'Answer verification requests', body: 'Confirm who works with you. The decision stays yours, and every one is logged.', onClick: () => setTab('requests') },
                 { key: 'team', Icon: IconPerson, title: activeStaff.size === 0 ? 'Invite your team' : 'Staff and roles', body: activeStaff.size === 0 ? 'Add colleagues and give each one only the access their role needs.' : `${activeStaff.size} active ${activeStaff.size === 1 ? 'member' : 'members'}. Review roles and invitations.`, onClick: () => setTab('staff') },
+                { key: 'direct', Icon: IconHandshake, title: 'Direct Connect', body: 'Choose whether verified professionals can introduce themselves to you, and read the pitches you receive.', to: '/org/me/direct-connect' },
                 { key: 'integrations', Icon: IconLink, title: 'Integrations', body: 'Connect single sign-on and API access when your team is ready.', to: '/org/me/integrations' },
               ].filter((x): x is NonNullable<typeof x> => x !== null).map((a) => {
                 const inner = (

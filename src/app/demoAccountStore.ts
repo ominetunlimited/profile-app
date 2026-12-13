@@ -55,6 +55,10 @@ interface AccountRow {
   journey_stage?: string | null
   field_of_study?: string | null
   craft_area?: string | null
+  // 0030_direct_connect.sql. Optional: absent until that migration is applied.
+  open_to_direct_pitches?: boolean | null
+  direct_pitch_categories?: string[] | null
+  direct_pitch_response?: string | null
   profile_visibility?: ProfileVisibility
 }
 
@@ -462,4 +466,37 @@ export async function saveJourneySetup(email: string, values: { journeyStage: st
   }
   if (data) upsertCacheRow(data as AccountRow)
   return true
+}
+
+/** §39.13 Direct Connect settings of an organisation, read from the accounts cache. Off unless the organisation turned it on. */
+export function getDirectConnectSettings(email: string): { open: boolean; categories: string[]; response: string } {
+  const target = email.trim().toLowerCase()
+  const row = cache.find((r) => r.email.toLowerCase() === target)
+  return { open: row?.open_to_direct_pitches === true, categories: row?.direct_pitch_categories ?? [], response: row?.direct_pitch_response ?? '' }
+}
+
+/**
+ * Saves an organisation's own Direct Connect opt-in. Only the organisation can change this for itself, and it is
+ * never defaulted on. Returns an error message for people instead of throwing; the original is logged.
+ */
+export async function saveDirectConnectSettings(
+  email: string,
+  values: { open: boolean; categories: string[]; response: string },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const categories = [...new Set(values.categories.map((c) => c.trim().toLowerCase()).filter(Boolean))].slice(0, 8)
+  if (categories.some((c) => c.length > 40)) return { ok: false, message: 'Keep each category under 40 characters.' }
+  if (values.response.length > 120) return { ok: false, message: 'Keep the response note under 120 characters.' }
+  const { data, error } = await supabase
+    .from('accounts')
+    .update({ open_to_direct_pitches: values.open, direct_pitch_categories: categories, direct_pitch_response: values.response.trim() || null })
+    .eq('email', email.trim().toLowerCase())
+    .select()
+    .maybeSingle()
+  if (error) {
+    // eslint-disable-next-line no-console
+    console.warn('[direct-connect] settings not saved (has migration 0030 been applied?)', error.message)
+    return { ok: false, message: 'We could not save this yet. Please try again later.' }
+  }
+  if (data) upsertCacheRow(data as AccountRow)
+  return { ok: true }
 }

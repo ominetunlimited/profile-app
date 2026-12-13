@@ -183,6 +183,12 @@ export const routeRegistry: RouteEntry[] = [
   },
   { path: '/verification-inbox', screen: 'Verification Inbox', gate: { kind: 'authenticated' } },
   { path: '/workspaces', screen: 'Workspaces & invitations', gate: { kind: 'authenticated' } },
+  { path: '/direct-connect', screen: 'Direct Connect', gate: { kind: 'individual' } },
+  {
+    path: '/org/:id/direct-connect',
+    screen: 'Direct Connect (organisation)',
+    gate: { kind: 'organisation', hub: ['business_hub', 'community_hub'] },
+  },
   {
     path: '/org/:id/recruiter',
     screen: 'Recruiter Workflow',

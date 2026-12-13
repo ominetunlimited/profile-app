@@ -8,7 +8,7 @@ Open `CHECK_WHICH_MIGRATIONS_ARE_APPLIED.sql`, copy everything, paste, Run. It c
 
 ## Step 2: run what is missing
 - **A few missing:** open each missing file in `supabase/migrations/` (GitHub: open the file, then the *Copy raw file* button) and run them **in number order**.
-- **Many missing, or you would rather not think about it:** run `ALL_MIGRATIONS_0001_to_0029.sql` once. Every statement in every migration is written to be re-runnable, so it is safe on an empty database and on one that already has some or all of them.
+- **Many missing, or you would rather not think about it:** run `ALL_MIGRATIONS_0001_to_0030.sql` once. Every statement in every migration is written to be re-runnable, so it is safe on an empty database and on one that already has some or all of them.
 
 ## Step 3: check again
 Run the Step 1 script again. All rows should say `APPLIED`.
