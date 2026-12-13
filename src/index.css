@@ -14,3 +14,6 @@
 .art-float { animation: art-float 9s ease-in-out infinite; }
 .art-drift { animation: art-drift 24s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .art-float, .art-drift { animation: none; } }
+
+/* Phones: heavier line so icons read clearly in the hand. */
+@media (max-width: 640px) { .oi-icon path { stroke-width: 2.2; } }

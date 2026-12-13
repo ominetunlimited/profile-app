@@ -1,8 +1,7 @@
 /**
  * One switch between the app's icon wrappers and the Ominet Digital Universal
  * Icon System: outline when inactive, branded when active (implementation guide §2).
- * TEMPORARY (§7): glyphs absent from the library (chevrons, close, copy, delete,
- * microphone and similar) still draw from Hugeicons until icon requests are filled.
+ * Every glyph the wrappers request is in the library; Hugeicons only supplies the lookup keys.
  */
 import { HugeiconsIcon as Fallback } from '@hugeicons/react'
 import * as H from '@hugeicons/core-free-icons'
@@ -65,6 +64,55 @@ const NAMES = new Map<unknown, string>([
   [H.Notification03Icon, 'notification'],
   [H.ArrowTurnBackwardIcon, 'reply'],
   [H.FileUserIcon, 'cv'],
+  [H.Cancel01Icon, 'close'],
+  [H.PencilEdit01Icon, 'edit'],
+  [H.ArrowLeft01Icon, 'arrowleft'],
+  [H.ArrowRightIcon, 'arrowright'],
+  [H.ArrowLeft01Icon, 'chevronleft'],
+  [H.ArrowRight01Icon, 'chevronright'],
+  [H.ArrowDown01Icon, 'chevrondown'],
+  [H.Tick02Icon, 'check'],
+  [H.PlusSignIcon, 'plus'],
+  [H.Copy01Icon, 'copy'],
+  [H.Delete02Icon, 'delete'],
+  [H.Edit02Icon, 'edit'],
+  [H.Mic01Icon, 'mic'],
+  [H.PlayIcon, 'play'],
+  [H.PauseIcon, 'pause'],
+  [H.StopIcon, 'stop'],
+  [H.MoreVerticalIcon, 'morevertical'],
+  [H.Link02Icon, 'link'],
+  [H.Login01Icon, 'login'],
+  [H.UserIcon, 'person'],
+  [H.UserEdit01Icon, 'personedit'],
+  [H.UserBlock01Icon, 'personblock'],
+  [H.BankIcon, 'bank'],
+  [H.FactoryIcon, 'factory'],
+  [H.SchoolIcon, 'school'],
+  [H.ZapIcon, 'zap'],
+  [H.CharityIcon, 'charity'],
+  [H.HeartCheckIcon, 'heartcheck'],
+  [H.Clock01Icon, 'clock'],
+  [H.HourglassIcon, 'hourglass'],
+  [H.Compass01Icon, 'compass'],
+  [H.DashboardCircleIcon, 'dashboard'],
+  [H.TextAlignLeftIcon, 'align'],
+  [H.CopyrightIcon, 'copyright'],
+  [H.MagicWand01Icon, 'magic'],
+  [H.WorkHistoryIcon, 'history'],
+  [H.CheckListIcon, 'checklist'],
+  [H.LeftToRightListBulletIcon, 'list'],
+  [H.InformationCircleIcon, 'info'],
+  [H.NotificationOff01Icon, 'mute'],
+  [H.QuoteDownIcon, 'quote'],
+  [H.SmileIcon, 'smile'],
+  [H.TextBoldIcon, 'bold'],
+  [H.TextItalicIcon, 'italic'],
+  [H.ArrowTurnForwardIcon, 'forward'],
+  [H.Flag01Icon, 'flag'],
+  [H.Pdf01Icon, 'pdf'],
+  [H.FileZipIcon, 'zip'],
+  [H.MusicNote01Icon, 'music'],
 ]) 
 
 export function HugeiconsIcon(props: ComponentProps<typeof Fallback>) {
