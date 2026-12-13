@@ -1,3 +1,4 @@
+import { NavHome, NavConnect, NavRecord, NavOpportunity, NavCv } from '@/shared/ui/ominet/navIcons'
 import { ProfileBackground } from '@/shared/ui/profile'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -12,15 +13,15 @@ import { ProfileLogo } from '@/shared/ui/ProfileLogo'
 import { LanguagePicker } from './LanguagePicker'
 import { NavRail } from './NavRail'
 import { AccountMenu } from './AccountMenu'
-import { IconBell, IconBriefcase, IconClose, IconDocument, IconHandshake, IconHome, IconMenu, IconMessage, IconPlus, IconSearch, type IconProps } from './icons'
+import { IconBell, IconClose, IconMenu, IconMessage, IconPlus, IconSearch, type IconProps } from './icons'
 import type { ComponentType } from 'react'
 
 const TAB_ICON: Record<string, ComponentType<IconProps>> = {
-  home: IconHome,
-  connections: IconHandshake,
-  create: IconPlus,
-  opportunity: IconBriefcase,
-  cv_portfolio: IconDocument,
+  home: NavHome,
+  connections: NavConnect,
+  create: NavRecord,
+  opportunity: NavOpportunity,
+  cv_portfolio: NavCv,
 }
 
 /**
@@ -186,7 +187,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={`flex min-h-[44px] flex-1 flex-col items-center justify-end gap-1 pb-2 pt-2 text-[10.5px] font-medium ${active ? 'text-accent' : 'text-text-1'}`}
               >
                 <span className={tab.key === 'create' ? '-mt-5 flex h-11 w-11 items-center justify-center rounded-full bg-accent-solid text-white shadow-[0_4px_12px_rgba(30,99,214,.34)]' : 'flex items-center justify-center'}>
-                  <TabIcon size={tab.key === 'create' ? 22 : 20} />
+                  <TabIcon size={tab.key === 'create' ? 22 : 24} filled={active} />
                 </span>
                 {tab.label}
               </Link>

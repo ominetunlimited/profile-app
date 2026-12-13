@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { PublicHeader } from '@/shared/ui/PublicHeader'
 import { PublicFooter } from '@/shared/ui/PublicFooter'
 import { useLanguage } from '@/app/LanguageContext'
+import { Artwork } from '@/shared/ui/Artwork'
+import { OminetIcon } from '@/shared/ui/ominet/OminetIcon.jsx'
 import { TrustScoreRing } from '@/shared/ui/TrustScoreRing'
 import { ProfileBackground } from '@/shared/ui/profile/ProfileBackground'
 import { IconArrowRight, IconZap } from '@/shared/ui/icons'
@@ -36,12 +38,12 @@ const ILLUSTRATIVE_TRUST_SCORE: TrustScoreResult = {
 }
 
 const PATH_NODES = [
-  { glyph: '1', label: 'Identity', bg: 'var(--surface)', edge: 'var(--border-strong)', ink: 'var(--text-0)', size: 38, pulse: false },
-  { glyph: '2', label: 'Evidence', bg: 'var(--accent-soft)', edge: 'var(--accent)', ink: 'var(--accent)', size: 38, pulse: false },
-  { glyph: '✓', label: 'Verification', bg: 'var(--trust-soft)', edge: 'var(--trust)', ink: 'var(--trust)', size: 44, pulse: false },
-  { glyph: '★', label: 'Trust', bg: 'var(--trust)', edge: 'var(--trust)', ink: '#04222B', size: 44, pulse: true },
-  { glyph: '→', label: 'Opportunity', bg: 'var(--gold-soft)', edge: 'var(--gold)', ink: 'var(--gold)', size: 38, pulse: false },
-  { glyph: '↑', label: 'Growth', bg: 'var(--coral-soft)', edge: 'var(--coral)', ink: 'var(--coral)', size: 38, pulse: false },
+  { glyph: 'identity', label: 'Identity', bg: 'var(--surface)', edge: 'var(--border-strong)', ink: 'var(--text-0)', size: 38, pulse: false },
+  { glyph: 'evidence', label: 'Evidence', bg: 'var(--accent-soft)', edge: 'var(--accent)', ink: 'var(--accent)', size: 38, pulse: false },
+  { glyph: 'verified', label: 'Verification', bg: 'var(--trust-soft)', edge: 'var(--trust)', ink: 'var(--trust)', size: 44, pulse: false },
+  { glyph: 'trustcentre', label: 'Trust', bg: 'var(--trust)', edge: 'var(--trust)', ink: '#04222B', size: 44, pulse: true },
+  { glyph: 'opportunity', label: 'Opportunity', bg: 'var(--gold-soft)', edge: 'var(--gold)', ink: 'var(--gold)', size: 38, pulse: false },
+  { glyph: 'growth', label: 'Growth', bg: 'var(--coral-soft)', edge: 'var(--coral)', ink: 'var(--coral)', size: 38, pulse: false },
 ]
 
 const LOOP_TONES = ['bg-accent-soft text-accent', 'bg-trust-soft text-trust', 'bg-gold-soft text-gold', 'bg-coral-soft text-coral']
@@ -75,7 +77,8 @@ export function PublicHero() {
       <section className="relative overflow-hidden px-4 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
         <ProfileBackground className="absolute inset-0" />
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 22% 18%, var(--accent-soft), transparent 55%), radial-gradient(circle at 82% 8%, var(--trust-soft), transparent 50%)' }} />
-        <div className="relative mx-auto flex max-w-[900px] flex-col items-center gap-[18px] text-center">
+        <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+          <div className="flex min-w-0 flex-col items-center gap-[18px] text-center">
           <ProfileLogo variant="symbol" className="h-16 w-16 sm:h-20 sm:w-20" />
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-[11.5px] font-medium text-text-1">
             <IconZap size={12} className="text-accent" aria-hidden />
@@ -108,7 +111,7 @@ export function PublicHero() {
                     style={{ width: `clamp(${n.size - 8}px, 8.5vw, ${n.size}px)`, height: `clamp(${n.size - 8}px, 8.5vw, ${n.size}px)`, background: n.bg, borderColor: n.edge, color: n.ink }}
                     aria-hidden
                   >
-                    {n.glyph}
+                    <OminetIcon name={n.glyph} size={20} variant="outline" title=" " />
                   </span>
                   <span className="whitespace-nowrap text-[9.5px] font-semibold text-text-1 sm:text-[10.5px]">{n.label}</span>
                 </span>
@@ -118,6 +121,8 @@ export function PublicHero() {
               </li>
             ))}
           </ol>
+          </div>
+          <Artwork name="network" className="mx-auto w-full max-w-[560px]" />
         </div>
       </section>
 

@@ -3,3 +3,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Ominet icons inside the app: outline icons follow the surrounding text colour. */
+.oi-icon, .oi-icon:hover { color: inherit; }
+[class*='bg-accent-solid'] .oi-icon { --icon-accent: currentColor; }
+
+/* Auth and hero artwork */
+@keyframes art-float { 50% { transform: translateY(-10px); } }
+@keyframes art-drift { 50% { transform: rotate(8deg) scale(1.04); } }
+.art-float { animation: art-float 9s ease-in-out infinite; }
+.art-drift { animation: art-drift 24s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .art-float, .art-drift { animation: none; } }

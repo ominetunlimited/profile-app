@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ColourModeSelect } from '@/shared/ui/ColourModeSelect'
+import { Artwork } from '@/shared/ui/Artwork'
 import type { ReactNode } from 'react'
 import { ProfileLogo } from '@/shared/ui/ProfileLogo'
 import { ProfileBackground } from '@/shared/ui/profile/ProfileBackground'
@@ -18,24 +19,21 @@ export function AuthChrome({
   progress?: { stepNum: number; stepCount: number; stepName: string }
   children: ReactNode
 }) {
-
+  const [params] = useSearchParams()
+  const art = params.get('mode') === 'signup' ? 'team' : 'desk'
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[5fr_6fr]">
-      <aside
-        aria-hidden="true"
-        className="relative hidden flex-col justify-between overflow-hidden p-12 text-[var(--profile-off-white)] lg:flex"
-        style={{ background: 'var(--profile-royal)' }}
-      >
-        <ProfileLogo variant="symbol" className="h-28 w-28" />
+      <aside className="relative hidden flex-col justify-between gap-8 overflow-hidden border-e border-border bg-surface-sunken p-12 lg:flex">
+        <ProfileLogo variant="symbol" className="h-20 w-20" />
+        <Artwork name={art} className="mx-auto w-full max-w-[440px]" />
         <div>
-          <p className="text-[clamp(30px,3.4vw,46px)] font-extrabold leading-[1.05] tracking-tight">
+          <p className="text-[clamp(28px,3vw,42px)] font-extrabold leading-[1.08] tracking-tight text-text-0">
             Put your work on the record.
           </p>
-          <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed opacity-80">
+          <p className="mt-3 max-w-[38ch] text-[15px] leading-relaxed text-text-1">
             Evidence, verified by the people who were there. You decide what is public.
           </p>
         </div>
-        <span className="text-xs opacity-60">PROFILE</span>
       </aside>
     <ProfileBackground variant="nodes" className="flex min-h-screen flex-col items-center px-4 py-10 lg:justify-center">
       <div className="w-full" style={{ maxWidth }}>
@@ -45,6 +43,8 @@ export function AuthChrome({
           </Link>
           <ColourModeSelect className="h-8" />
         </div>
+
+        <Artwork name={art} className="mx-auto mb-5 w-full max-w-[300px] lg:hidden" />
 
         {progress && (
           <div className="flex items-center gap-3 rounded-t-2xl border border-b-0 border-border bg-surface-sunken px-4 py-3">

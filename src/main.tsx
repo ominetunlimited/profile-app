@@ -1,3 +1,4 @@
+import '@/shared/ui/ominet/icon-tokens.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

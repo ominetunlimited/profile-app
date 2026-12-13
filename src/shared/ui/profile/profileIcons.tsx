@@ -3,7 +3,7 @@
  * one sizing rule, colour inherited via currentColor. Exported names and props
  * are unchanged, so every screen picks the new glyphs up without other edits.
  */
-import { HugeiconsIcon } from '@hugeicons/react'
+import { HugeiconsIcon } from '@/shared/ui/ominet/Glyph'
 import {
   Activity01Icon,
   AlertCircleIcon,

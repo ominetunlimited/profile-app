@@ -1,5 +1,6 @@
+import { InfoViews, InfoVerified, InfoOpportunity, InfoScore } from '@/shared/ui/ominet/navIcons'
 import { Link } from 'react-router-dom'
-import { IconBadgeCheck, IconBriefcase, IconCheck, IconChevronRight, IconMedal, IconSearch, IconTrendingUp, IconWarning } from '@/shared/ui/icons'
+import { IconBriefcase, IconCheck, IconChevronRight, IconSearch, IconTrendingUp, IconWarning } from '@/shared/ui/icons'
 import { listActivities, ownerKey } from '@/app/activityStore'
 import { computeTrustScore } from '@/app/trustScore'
 import { listVerificationRequests } from '@/app/verificationRequestStore'
@@ -40,10 +41,10 @@ export function StatTiles({ o, className = '' }: { o: Overview; className?: stri
   return (
       <div className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${className}`}>
         {[
-          { label: 'Profile views', value: '—', note: 'By verifiers only', Icon: IconSearch, tone: 'bg-surface-secondary text-accent' },
-          { label: 'Verified records', value: String(verifiedCount), note: 'Confirmed by an issuer', Icon: IconBadgeCheck, tone: 'bg-trust-soft text-trust' },
-          { label: 'Opportunities', value: String(matchedOpportunities.length), note: 'Matched to your skills', Icon: IconBriefcase, tone: 'bg-gold-soft text-gold' },
-          { label: 'Trust Score', value: trust.total > 0 ? String(trust.total) : '—', note: trust.total > 0 ? `${trust.tier.label} tier` : 'Starts at your first verified record', Icon: IconMedal, tone: 'bg-surface-secondary text-accent' },
+          { label: 'Profile views', value: '—', note: 'By verifiers only', Icon: InfoViews, tone: 'bg-surface-secondary text-accent' },
+          { label: 'Verified records', value: String(verifiedCount), note: 'Confirmed by an issuer', Icon: InfoVerified, tone: 'bg-trust-soft text-trust' },
+          { label: 'Opportunities', value: String(matchedOpportunities.length), note: 'Matched to your skills', Icon: InfoOpportunity, tone: 'bg-gold-soft text-gold' },
+          { label: 'Trust Score', value: trust.total > 0 ? String(trust.total) : '—', note: trust.total > 0 ? `${trust.tier.label} tier` : 'Starts at your first verified record', Icon: InfoScore, tone: 'bg-surface-secondary text-accent' },
         ].map(({ label, value, note, Icon, tone }) => (
           <div key={label} className="rounded-2xl border border-border bg-surface p-4 shadow-sm transition hover:shadow-md">
             <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tone}`} aria-hidden>
