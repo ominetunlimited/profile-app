@@ -102,6 +102,7 @@ export function hamburgerGroups({ account, staffRole }: NavContext): NavGroup[] 
     { key: 'ads-centre', label: 'Ads Centre', to: '/ads', show: !!account },
     { key: 'analytics', label: 'Analytics', to: '/analytics', show: isIndividual },
     { key: 'career-growth', label: 'Career Growth', to: '/career-growth', show: isIndividual },
+    { key: 'direct-connect', label: 'Direct Connect', to: '/direct-connect', show: isIndividual },
     { key: 'applications', label: 'Applications', to: '/applications', show: isIndividual },
     { key: 'saved', label: 'Saved', to: '/saved', show: !!account },
     { key: 'learning', label: 'Learning Center', to: '/learn', show: !!account },

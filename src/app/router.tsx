@@ -80,6 +80,8 @@ import { CredentialHub } from '@/screens/more/CredentialHub'
 import { AnalyticsPage } from '@/screens/more/AnalyticsPage'
 import { CareerGrowthPage } from '@/screens/more/CareerGrowthPage'
 import { GrowthJourneyPage } from '@/screens/more/GrowthJourneyPage'
+import { DirectConnectPage } from '@/screens/more/DirectConnectPage'
+import { OrgDirectConnect } from '@/screens/orgworkspace/OrgDirectConnect'
 import { CollaborationHub } from '@/screens/more/CollaborationHub'
 import { DeveloperPlatform } from '@/screens/more/DeveloperPlatform'
 import { ApiCentre } from '@/screens/more/ApiCentre'
@@ -562,6 +564,18 @@ function elementFor(route: RouteEntry): ReactElement {
       return <VerificationInbox />
     case '/workspaces':
       return <WorkspacesPage />
+    case '/direct-connect':
+      return (
+        <RequireIndividual>
+          <DirectConnectPage />
+        </RequireIndividual>
+      )
+    case '/org/:id/direct-connect':
+      return (
+        <RequireOrganisation hub={['business_hub', 'community_hub']}>
+          <OrgDirectConnect />
+        </RequireOrganisation>
+      )
     case '/org/:id/recruiter':
       return (
         <RequireOrganisation hub="business_hub">
