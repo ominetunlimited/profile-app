@@ -1,3 +1,4 @@
+import { NavHome, NavConnect, NavRecord, NavOpportunity, NavCv } from '@/shared/ui/ominet/navIcons'
 import { ProfileBackground } from '@/shared/ui/profile'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -12,15 +13,15 @@ import { ProfileLogo } from '@/shared/ui/ProfileLogo'
 import { LanguagePicker } from './LanguagePicker'
 import { NavRail } from './NavRail'
 import { AccountMenu } from './AccountMenu'
-import { IconBell, IconBriefcase, IconClose, IconDocument, IconHandshake, IconHome, IconMenu, IconMessage, IconPlus, IconSearch, type IconProps } from './icons'
+import { IconBell, IconClose, IconMenu, IconMessage, IconPlus, IconSearch, type IconProps } from './icons'
 import type { ComponentType } from 'react'
 
 const TAB_ICON: Record<string, ComponentType<IconProps>> = {
-  home: IconHome,
-  connections: IconHandshake,
-  create: IconPlus,
-  opportunity: IconBriefcase,
-  cv_portfolio: IconDocument,
+  home: NavHome,
+  connections: NavConnect,
+  create: NavRecord,
+  opportunity: NavOpportunity,
+  cv_portfolio: NavCv,
 }
 
 /**

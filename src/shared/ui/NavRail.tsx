@@ -1,8 +1,9 @@
+import { NavHome, NavConnect, NavOpportunity, NavInbox, NavTrust, NavCv } from '@/shared/ui/ominet/navIcons'
 import { Link, useLocation } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import { useChatVersion, unreadTotal } from '@/app/messageStore'
 import { listOpenJobs, useJobsCacheVersion } from '@/app/jobStore'
-import { IconBriefcase, IconDocument, IconGraduationCap, IconHandshake, IconHome, IconMedal, IconMenu, IconMessage, IconSeedling, type IconProps } from './icons'
+import { IconGraduationCap, IconMenu, IconSeedling, type IconProps } from './icons'
 
 interface RailItem {
   key: string
@@ -25,18 +26,18 @@ export function NavRail({ onOpenAll }: { onOpenAll: () => void }) {
     {
       tone: 'bg-surface-secondary text-accent',
       items: [
-        { key: 'home', label: 'Home', to: '/home', Icon: IconHome },
-        { key: 'connections', label: 'Connections', to: '/connections', Icon: IconHandshake },
-        { key: 'opportunities', label: 'Opportunities', to: '/opportunities', Icon: IconBriefcase, count: openJobs },
-        { key: 'messages', label: 'Messages', to: '/messages', Icon: IconMessage, count: unread },
+        { key: 'home', label: 'Home', to: '/home', Icon: NavHome },
+        { key: 'connections', label: 'Connections', to: '/connections', Icon: NavConnect },
+        { key: 'opportunities', label: 'Opportunities', to: '/opportunities', Icon: NavOpportunity, count: openJobs },
+        { key: 'messages', label: 'Messages', to: '/messages', Icon: NavInbox, count: unread },
       ],
     },
     {
       label: 'Trust & identity',
       tone: 'bg-trust-soft text-trust',
       items: [
-        { key: 'trust', label: 'Trust Center', to: '/trust-passport', Icon: IconMedal },
-        { key: 'cv', label: 'CV / Portfolio', to: '/career/cv/executive', Icon: IconDocument },
+        { key: 'trust', label: 'Trust Center', to: '/trust-passport', Icon: NavTrust },
+        { key: 'cv', label: 'CV / Portfolio', to: '/career/cv/executive', Icon: NavCv },
       ],
     },
     {
