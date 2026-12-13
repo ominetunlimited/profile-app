@@ -30,3 +30,6 @@ a.rounded-2xl:hover, button.rounded-2xl:hover { translate: 0 -2px; box-shadow: 0
 }
 @keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .way-btn, a.rounded-2xl, button.rounded-2xl { transition: none; } }
+
+/* Chat canvas: a quiet node pattern behind conversations. */
+.chat-canvas { background-color: var(--surface-sunken); background-image: radial-gradient(color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1.5px), linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 55%); background-size: 22px 22px, 100% 100%; }

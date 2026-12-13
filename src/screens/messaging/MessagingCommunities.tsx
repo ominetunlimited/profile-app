@@ -1,3 +1,4 @@
+import { InterviewRooms } from './InterviewRooms'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AppShell } from '@/shared/ui/AppShell'
@@ -55,6 +56,8 @@ export function MessagingCommunities({ initialTab }: { initialTab?: (typeof TABS
             </button>
           ))}
         </div>
+
+        {tab === 'messages' && <InterviewRooms />}
 
         {tab === 'messages' && (
           <div className="flex h-[calc(100dvh-15rem)] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-surface">
