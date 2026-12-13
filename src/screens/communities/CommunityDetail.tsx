@@ -1,3 +1,4 @@
+import { CommunityPolls } from './CommunityPolls'
 import { useEffect, useRef, useState } from 'react'
 import { computeTrustScore } from '@/app/trustScore'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -144,6 +145,7 @@ export function CommunityDetail() {
               ))}
             </div>
 
+            {tab === 'posts' && canRead && <CommunityPolls communityId={community.id} canPost={membership?.status === 'active'} />}
             {tab === 'posts' && <PostsTab community={community} owner={owner} role={role} canRead={canRead} membership={membership} highlight={params.get('post')} />}
             {tab === 'chat' && role && <ChatThread ownerEmail={owner} conversationId={`community:${community.id}`} groupTitle={community.name} />}
             {tab === 'members' && role && <MembersTab community={community} owner={owner} role={role} />}
