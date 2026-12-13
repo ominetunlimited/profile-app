@@ -186,7 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={`flex min-h-[44px] flex-1 flex-col items-center justify-end gap-1 pb-2 pt-2 text-[10.5px] font-medium ${active ? 'text-accent' : 'text-text-1'}`}
               >
                 <span className={tab.key === 'create' ? '-mt-5 flex h-11 w-11 items-center justify-center rounded-full bg-accent-solid text-white shadow-[0_4px_12px_rgba(30,99,214,.34)]' : 'flex items-center justify-center'}>
-                  <TabIcon size={tab.key === 'create' ? 22 : 20} />
+                  <TabIcon size={tab.key === 'create' ? 22 : 24} filled={active} />
                 </span>
                 {tab.label}
               </Link>

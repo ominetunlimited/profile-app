@@ -1,0 +1,15 @@
+/* Ominet Digital icon tokens. Light is the default; dark applies with data-theme="dark" or the system preference. */
+:root,[data-theme="light"]{--icon-primary:#16288F;--icon-secondary:#64748B;--icon-accent:#0B8CD0;--icon-muted:#94A3B8;--icon-hover:#2B58E8;--icon-selected:#1C38B8;--icon-knockout:#FFFFFF;--icon-gb0:#05E1F7;--icon-gb1:#2B58E8;--icon-gb2:#8E0FEF;--icon-gc0:#D24CF7;--icon-gc1:#E23A7E;--icon-gc2:#F5A04F}
+[data-theme="dark"]{--icon-primary:#F1F5F9;--icon-secondary:#CBD5E1;--icon-accent:#05CFF0;--icon-muted:#94A3B8;--icon-hover:#38BDF8;--icon-selected:#60A5FA;--icon-knockout:#0B1224;--icon-gb0:#05E1F7;--icon-gb1:#5B8DFF;--icon-gb2:#C084FC;--icon-gc0:#E879F9;--icon-gc1:#FB7185;--icon-gc2:#FBBF24}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--icon-primary:#F1F5F9;--icon-secondary:#CBD5E1;--icon-accent:#05CFF0;--icon-muted:#94A3B8;--icon-hover:#38BDF8;--icon-selected:#60A5FA;--icon-knockout:#0B1224;--icon-gb0:#05E1F7;--icon-gb1:#5B8DFF;--icon-gb2:#C084FC;--icon-gc0:#E879F9;--icon-gc1:#FB7185;--icon-gc2:#FBBF24}}
+.oi-icon{color:var(--icon-primary);display:inline-block;flex:none;transition:color .15s,transform .15s}
+.oi-icon:hover{color:var(--icon-hover)}.oi-icon:active{transform:scale(.94)}
+.oi-icon:focus-visible{outline:2px solid var(--icon-hover);outline-offset:2px}
+.oi-icon[data-state="selected"]{color:var(--icon-selected)}
+.oi-icon[data-state="disabled"]{color:var(--icon-muted);opacity:.55;pointer-events:none}
+.oi-icon[data-state="loading"]{animation:oi-spin 1s linear infinite}
+.oi-icon[data-state="success"]{--icon-accent:#16A34A}
+.oi-icon[data-state="error"]{--icon-accent:#DC2626}
+@keyframes oi-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.oi-icon{transition:none}.oi-icon[data-state="loading"]{animation:none}}
+@media(forced-colors:active){.oi-icon *{stroke:CanvasText!important;fill:none!important}}

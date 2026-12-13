@@ -30,6 +30,7 @@ export function resolvedIsDark(m: ColourMode = mode): boolean {
 function apply() {
   const root = document.documentElement
   root.classList.toggle('dark', resolvedIsDark())
+  root.dataset.theme = resolvedIsDark() ? 'dark' : 'light'
   root.style.colorScheme = resolvedIsDark() ? 'dark' : 'light'
 }
 

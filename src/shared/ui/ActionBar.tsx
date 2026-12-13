@@ -22,8 +22,9 @@ import {
 } from '@/app/socialStore'
 import { listConversations, sendMessage, useChatVersion } from '@/app/messageStore'
 import { REACTION_ICON } from './reactionIcons'
+import { OminetIcon } from './ominet/OminetIcon.jsx'
 import { UserAvatar } from './UserAvatar'
-import { IconBookmark, IconClose, IconMessage, IconRepost, IconShare, IconStar } from './icons'
+import { IconBookmark, IconClose, IconMessage, IconRepost, IconShare, } from './icons'
 
 type ActionTarget = { type: ActionTargetType; id: string }
 
@@ -124,7 +125,7 @@ export function ActionBar({
       <div className="relative flex flex-wrap items-center gap-0.5 border-t border-border pt-2 text-text-2">
         <div className="relative" ref={pickerRef}>
           <ActionButton label={activeReaction ? `Your reaction: ${activeReaction.label}. Change reaction` : 'React'} active={!!activeReaction} count={totalReactions} expanded={pickerOpen} onClick={() => signedIn && setPickerOpen((v) => !v)}>
-            <ReactIcon size={16} />
+            <ReactIcon size={22} filled={!!activeReaction} />
             <span className="hidden sm:inline">{activeReaction?.label ?? 'React'}</span>
           </ActionButton>
           {pickerOpen && (
@@ -144,7 +145,7 @@ export function ActionBar({
                     }}
                     className={`flex h-9 w-9 items-center justify-center rounded-full hover:scale-110 hover:bg-surface-sunken ${myReaction === r.type ? 'bg-surface-sunken text-accent' : ''}`}
                   >
-                    <Icon size={18} />
+                    <Icon size={22} filled={activeReaction?.type === r.type} />
                   </button>
                 )
               })}
@@ -201,7 +202,7 @@ export function ActionBar({
               else setRecommendOpen((v) => !v)
             }}
           >
-            <IconStar size={16} filled={recommended} />
+            <OminetIcon name="recommend" size={20} variant={recommended ? 'branded' : 'outline'} title=" " aria-hidden />
             <span className="hidden sm:inline">{recommended ? 'Recommended' : 'Recommend'}</span>
           </ActionButton>
           {recommendOpen && (

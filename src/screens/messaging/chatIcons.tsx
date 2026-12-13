@@ -3,7 +3,7 @@
  * control, plus two hand-drawn glyphs: the paper-plane Send mark and the
  * single/double delivery ticks. No emoji are used as UI icons anywhere in chat.
  */
-import { HugeiconsIcon } from '@hugeicons/react'
+import { HugeiconsIcon } from '@/shared/ui/ominet/Glyph'
 import {
   Archive02Icon, ArrowDown01Icon, ArrowTurnBackwardIcon, Attachment01Icon, Camera01Icon, Cancel01Icon, Clock01Icon,
   Copy01Icon, CheckListIcon, Delete02Icon, Download01Icon, FileAttachmentIcon, Flag01Icon, Image02Icon,

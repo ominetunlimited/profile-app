@@ -67,7 +67,7 @@ export function NavRail({ onOpenAll }: { onOpenAll: () => void }) {
                 className={`group flex min-h-[42px] items-center gap-2.5 rounded-xl px-2 text-sm font-medium transition-colors ${active ? 'bg-accent-solid text-white shadow-md' : 'text-text-1 hover:bg-surface-sunken'}`}
               >
                 <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg ${active ? 'bg-white/20 text-white' : g.tone}`}>
-                  <Icon size={17} />
+                  <Icon size={17} filled={active} />
                 </span>
                 <span className="min-w-0 flex-1">{label}</span>
                 {count ? (

@@ -5,7 +5,8 @@
  * employment and affiliation. Names and props are unchanged.
  */
 import type { ReactNode } from 'react'
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import type { IconSvgElement } from '@hugeicons/react'
+import { HugeiconsIcon } from '@/shared/ui/ominet/Glyph'
 import {
   Book02Icon,
   BriefcaseIcon as Briefcase,
