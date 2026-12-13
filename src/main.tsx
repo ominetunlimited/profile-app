@@ -25,3 +25,10 @@ if (splash) {
     })
   }, wait)
 }
+
+// After a new deployment an open tab may ask for an old page file. Reload once to pick up the new one.
+window.addEventListener('vite:preloadError', () => {
+  if (sessionStorage.getItem('reloaded')) return
+  sessionStorage.setItem('reloaded', '1')
+  window.location.reload()
+})

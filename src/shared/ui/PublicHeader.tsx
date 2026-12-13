@@ -1,3 +1,4 @@
+import { WayBar } from './WayBar'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ColourModeSelect } from '@/shared/ui/ColourModeSelect'
@@ -149,6 +150,7 @@ export function PublicHeader() {
           ))}
         </nav>
       </div>
+      {window.location.pathname !== '/' && <WayBar home="/" />}
     </header>
   )
 }

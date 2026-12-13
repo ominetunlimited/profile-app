@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
 import { CommandPalette } from '@/shared/ui/CommandPalette'
 import { AccountSwitcher } from '@/dev/AccountSwitcher'
@@ -6,89 +7,92 @@ import { routeRegistry, type RouteEntry } from './routeRegistry'
 import { RequireAuthenticated, RequireIndividual, RequireOrganisation, RequireOwner, RequireStaff } from './guards'
 import { FeatureShell } from '@/screens/shared/FeatureShell'
 import { CVTemplatesRoute } from '@/screens/career/cv/CVTemplatesRoute'
-import { PortfolioTemplatesRoute } from '@/screens/career/portfolio/PortfolioTemplatesRoute'
 import { NotFoundShell } from '@/screens/shared/NotFoundShell'
 import { RootErrorBoundary } from '@/screens/shared/RootErrorBoundary'
 import { PublicHero } from '@/screens/public/PublicHero'
-import { AboutSolutions } from '@/screens/public/AboutSolutions'
-import { HowItWorks } from '@/screens/public/HowItWorks'
-import { ExploreProfile } from '@/screens/public/ExploreProfile'
-import { BlogNews } from '@/screens/public/BlogNews'
-import { TrustCentre } from '@/screens/public/TrustCentre'
-import { HelpCentre } from '@/screens/public/HelpCentre'
-import { FaqLibrary } from '@/screens/public/FaqLibrary'
-import { LegalDocumentPage } from '@/screens/public/legal/LegalDocumentPage'
 import { AuthPage } from '@/screens/auth/AuthPage'
-import { ResetPasswordCallback } from '@/screens/auth/AccountRecoveryFlow'
-import { OnboardingPage } from '@/screens/onboarding/OnboardingPage'
-import { HomePage } from '@/screens/home/HomePage'
-import { ProfilePage } from '@/screens/profile/ProfilePage'
-import { SettingsPage } from '@/screens/settings/SettingsPage'
-import { NotificationCentre } from '@/screens/notifications/NotificationCentre'
-import { OpportunityHub } from '@/screens/opportunities/OpportunityHub'
-import { MessagingCommunities } from '@/screens/messaging/MessagingCommunities'
-import { CommunityDetail } from '@/screens/communities/CommunityDetail'
-import { DisputeAppeal } from '@/screens/disputes/DisputeAppeal'
-import { ReferencesPage } from '@/screens/references/ReferencesPage'
-import { MePage } from '@/screens/home/MePage'
-import { LearningPage } from '@/screens/learning/LearningPage'
-import { CoverLetterPage } from '@/screens/career/coverletter/CoverLetterPage'
-import { AdvisorCreatorHub } from '@/screens/career/advisor/AdvisorCreatorHub'
-import { CreatorMarketplace } from '@/screens/career/marketplace/CreatorMarketplace'
-import { CreatorEarnings } from '@/screens/career/earnings/CreatorEarnings'
-import { OrganizationWorkspace } from '@/screens/orgworkspace/OrganizationWorkspace'
-import { InstitutionWorkspace } from '@/screens/orgworkspace/InstitutionWorkspace'
-import { GovernmentWorkspace } from '@/screens/orgworkspace/GovernmentWorkspace'
-import { VerificationReview } from '@/screens/orgworkspace/VerificationReview'
-import { CredentialSchemaBuilder } from '@/screens/orgworkspace/CredentialSchemaBuilder'
-import { InstitutionAnalytics } from '@/screens/orgworkspace/InstitutionAnalytics'
-import { GovernmentAnalytics } from '@/screens/orgworkspace/GovernmentAnalytics'
-import { EnterpriseIntegrations } from '@/screens/orgworkspace/EnterpriseIntegrations'
-import { SavedPage } from '@/screens/more/SavedPage'
-import { VerificationInbox } from '@/screens/orgworkspace/VerificationInbox'
-import { WorkspacesPage } from '@/screens/orgworkspace/WorkspacesPage'
-import { RecruiterWorkflow } from '@/screens/orgworkspace/RecruiterWorkflow'
-import { StoreHub } from '@/screens/store/StoreHub'
-import { OwnerContentConsole } from '@/screens/internal/OwnerContentConsole'
-import { AdminManagement } from '@/screens/internal/AdminManagement'
 import { RequireInternalAccessGate } from './internalAccessGate'
-import { AdminLoginPage } from '@/screens/admin/AdminLoginPage'
-import { AdminShell, RequirePlatformAdmin } from '@/screens/admin/AdminShell'
-import { AdminDashboard } from '@/screens/admin/AdminDashboard'
-import { AdminUsersRoles } from '@/screens/admin/AdminUsersRoles'
-import { AdminCommunities } from '@/screens/admin/AdminCommunities'
-import { AdminKyc } from '@/screens/admin/AdminKyc'
-import { AdminVerificationRequests } from '@/screens/admin/AdminVerificationRequests'
-import { AdminFeedback } from '@/screens/admin/AdminFeedback'
-import { SharedPassportPage } from '@/screens/public/SharedPassportPage'
-import { AdminDisputes } from '@/screens/admin/AdminDisputes'
-import { AdminMissionControl } from '@/screens/admin/AdminMissionControl'
-import { AdminAiDecisionLog } from '@/screens/admin/AdminAiDecisionLog'
-import { AdminSettings } from '@/screens/admin/AdminSettings'
-import { AdminRouteIntegrity } from '@/screens/admin/AdminRouteIntegrity'
-import { AdminDataRequests } from '@/screens/admin/AdminDataRequests'
-import { ConnectionsPage } from '@/screens/more/ConnectionsPage'
-import { RecordActivityPage } from '@/screens/more/RecordActivityPage'
-import { ActivityDetailPage } from '@/screens/home/ActivityDetailPage'
-import { ToolDetailPage } from '@/screens/catalogue/ToolDetailPage'
-import { ProviderDetailPage } from '@/screens/catalogue/ProviderDetailPage'
-import { JobDetailPage } from '@/screens/opportunities/JobDetailPage'
-import { ApplyWithProfilePage } from '@/screens/opportunities/ApplyWithProfilePage'
-import { ApplicationsPage } from '@/screens/opportunities/ApplicationsPage'
-import { AdsCentrePage } from '@/screens/ads/AdsCentrePage'
-import { CredentialHub } from '@/screens/more/CredentialHub'
-import { AnalyticsPage } from '@/screens/more/AnalyticsPage'
-import { CareerGrowthPage } from '@/screens/more/CareerGrowthPage'
-import { GrowthJourneyPage } from '@/screens/more/GrowthJourneyPage'
-import { DirectConnectPage } from '@/screens/more/DirectConnectPage'
-import { OrgDirectConnect } from '@/screens/orgworkspace/OrgDirectConnect'
-import { CollaborationHub } from '@/screens/more/CollaborationHub'
-import { DeveloperPlatform } from '@/screens/more/DeveloperPlatform'
-import { ApiCentre } from '@/screens/more/ApiCentre'
-import { FeedbackCentre } from '@/screens/more/FeedbackCentre'
-import { ReleaseNotes } from '@/screens/more/ReleaseNotes'
-import { SecurityCentre } from '@/screens/more/SecurityCentre'
-import { TrustPassport } from '@/screens/trust/TrustPassport'
+import { ProfileLoader } from '@/shared/ui/profile/ProfileLoader'
+
+const PortfolioTemplatesRoute = lazy(() => import('@/screens/career/portfolio/PortfolioTemplatesRoute').then((m) => ({ default: m.PortfolioTemplatesRoute })))
+const AboutSolutions = lazy(() => import('@/screens/public/AboutSolutions').then((m) => ({ default: m.AboutSolutions })))
+const HowItWorks = lazy(() => import('@/screens/public/HowItWorks').then((m) => ({ default: m.HowItWorks })))
+const ExploreProfile = lazy(() => import('@/screens/public/ExploreProfile').then((m) => ({ default: m.ExploreProfile })))
+const BlogNews = lazy(() => import('@/screens/public/BlogNews').then((m) => ({ default: m.BlogNews })))
+const TrustCentre = lazy(() => import('@/screens/public/TrustCentre').then((m) => ({ default: m.TrustCentre })))
+const HelpCentre = lazy(() => import('@/screens/public/HelpCentre').then((m) => ({ default: m.HelpCentre })))
+const FaqLibrary = lazy(() => import('@/screens/public/FaqLibrary').then((m) => ({ default: m.FaqLibrary })))
+const LegalDocumentPage = lazy(() => import('@/screens/public/legal/LegalDocumentPage').then((m) => ({ default: m.LegalDocumentPage })))
+const ResetPasswordCallback = lazy(() => import('@/screens/auth/AccountRecoveryFlow').then((m) => ({ default: m.ResetPasswordCallback })))
+const OnboardingPage = lazy(() => import('@/screens/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })))
+const HomePage = lazy(() => import('@/screens/home/HomePage').then((m) => ({ default: m.HomePage })))
+const ProfilePage = lazy(() => import('@/screens/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
+const SettingsPage = lazy(() => import('@/screens/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const NotificationCentre = lazy(() => import('@/screens/notifications/NotificationCentre').then((m) => ({ default: m.NotificationCentre })))
+const OpportunityHub = lazy(() => import('@/screens/opportunities/OpportunityHub').then((m) => ({ default: m.OpportunityHub })))
+const MessagingCommunities = lazy(() => import('@/screens/messaging/MessagingCommunities').then((m) => ({ default: m.MessagingCommunities })))
+const CommunityDetail = lazy(() => import('@/screens/communities/CommunityDetail').then((m) => ({ default: m.CommunityDetail })))
+const DisputeAppeal = lazy(() => import('@/screens/disputes/DisputeAppeal').then((m) => ({ default: m.DisputeAppeal })))
+const ReferencesPage = lazy(() => import('@/screens/references/ReferencesPage').then((m) => ({ default: m.ReferencesPage })))
+const MePage = lazy(() => import('@/screens/home/MePage').then((m) => ({ default: m.MePage })))
+const LearningPage = lazy(() => import('@/screens/learning/LearningPage').then((m) => ({ default: m.LearningPage })))
+const CoverLetterPage = lazy(() => import('@/screens/career/coverletter/CoverLetterPage').then((m) => ({ default: m.CoverLetterPage })))
+const AdvisorCreatorHub = lazy(() => import('@/screens/career/advisor/AdvisorCreatorHub').then((m) => ({ default: m.AdvisorCreatorHub })))
+const CreatorMarketplace = lazy(() => import('@/screens/career/marketplace/CreatorMarketplace').then((m) => ({ default: m.CreatorMarketplace })))
+const CreatorEarnings = lazy(() => import('@/screens/career/earnings/CreatorEarnings').then((m) => ({ default: m.CreatorEarnings })))
+const OrganizationWorkspace = lazy(() => import('@/screens/orgworkspace/OrganizationWorkspace').then((m) => ({ default: m.OrganizationWorkspace })))
+const InstitutionWorkspace = lazy(() => import('@/screens/orgworkspace/InstitutionWorkspace').then((m) => ({ default: m.InstitutionWorkspace })))
+const GovernmentWorkspace = lazy(() => import('@/screens/orgworkspace/GovernmentWorkspace').then((m) => ({ default: m.GovernmentWorkspace })))
+const VerificationReview = lazy(() => import('@/screens/orgworkspace/VerificationReview').then((m) => ({ default: m.VerificationReview })))
+const CredentialSchemaBuilder = lazy(() => import('@/screens/orgworkspace/CredentialSchemaBuilder').then((m) => ({ default: m.CredentialSchemaBuilder })))
+const InstitutionAnalytics = lazy(() => import('@/screens/orgworkspace/InstitutionAnalytics').then((m) => ({ default: m.InstitutionAnalytics })))
+const GovernmentAnalytics = lazy(() => import('@/screens/orgworkspace/GovernmentAnalytics').then((m) => ({ default: m.GovernmentAnalytics })))
+const EnterpriseIntegrations = lazy(() => import('@/screens/orgworkspace/EnterpriseIntegrations').then((m) => ({ default: m.EnterpriseIntegrations })))
+const SavedPage = lazy(() => import('@/screens/more/SavedPage').then((m) => ({ default: m.SavedPage })))
+const VerificationInbox = lazy(() => import('@/screens/orgworkspace/VerificationInbox').then((m) => ({ default: m.VerificationInbox })))
+const WorkspacesPage = lazy(() => import('@/screens/orgworkspace/WorkspacesPage').then((m) => ({ default: m.WorkspacesPage })))
+const RecruiterWorkflow = lazy(() => import('@/screens/orgworkspace/RecruiterWorkflow').then((m) => ({ default: m.RecruiterWorkflow })))
+const StoreHub = lazy(() => import('@/screens/store/StoreHub').then((m) => ({ default: m.StoreHub })))
+const OwnerContentConsole = lazy(() => import('@/screens/internal/OwnerContentConsole').then((m) => ({ default: m.OwnerContentConsole })))
+const AdminManagement = lazy(() => import('@/screens/internal/AdminManagement').then((m) => ({ default: m.AdminManagement })))
+const AdminLoginPage = lazy(() => import('@/screens/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage })))
+const AdminShell = lazy(() => import('@/screens/admin/AdminShell').then((m) => ({ default: m.AdminShell })))
+const RequirePlatformAdmin = lazy(() => import('@/screens/admin/AdminShell').then((m) => ({ default: m.RequirePlatformAdmin })))
+const AdminDashboard = lazy(() => import('@/screens/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
+const AdminUsersRoles = lazy(() => import('@/screens/admin/AdminUsersRoles').then((m) => ({ default: m.AdminUsersRoles })))
+const AdminCommunities = lazy(() => import('@/screens/admin/AdminCommunities').then((m) => ({ default: m.AdminCommunities })))
+const AdminKyc = lazy(() => import('@/screens/admin/AdminKyc').then((m) => ({ default: m.AdminKyc })))
+const AdminVerificationRequests = lazy(() => import('@/screens/admin/AdminVerificationRequests').then((m) => ({ default: m.AdminVerificationRequests })))
+const AdminFeedback = lazy(() => import('@/screens/admin/AdminFeedback').then((m) => ({ default: m.AdminFeedback })))
+const SharedPassportPage = lazy(() => import('@/screens/public/SharedPassportPage').then((m) => ({ default: m.SharedPassportPage })))
+const AdminDisputes = lazy(() => import('@/screens/admin/AdminDisputes').then((m) => ({ default: m.AdminDisputes })))
+const AdminMissionControl = lazy(() => import('@/screens/admin/AdminMissionControl').then((m) => ({ default: m.AdminMissionControl })))
+const AdminAiDecisionLog = lazy(() => import('@/screens/admin/AdminAiDecisionLog').then((m) => ({ default: m.AdminAiDecisionLog })))
+const AdminSettings = lazy(() => import('@/screens/admin/AdminSettings').then((m) => ({ default: m.AdminSettings })))
+const AdminRouteIntegrity = lazy(() => import('@/screens/admin/AdminRouteIntegrity').then((m) => ({ default: m.AdminRouteIntegrity })))
+const AdminDataRequests = lazy(() => import('@/screens/admin/AdminDataRequests').then((m) => ({ default: m.AdminDataRequests })))
+const ConnectionsPage = lazy(() => import('@/screens/more/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })))
+const RecordActivityPage = lazy(() => import('@/screens/more/RecordActivityPage').then((m) => ({ default: m.RecordActivityPage })))
+const ActivityDetailPage = lazy(() => import('@/screens/home/ActivityDetailPage').then((m) => ({ default: m.ActivityDetailPage })))
+const ToolDetailPage = lazy(() => import('@/screens/catalogue/ToolDetailPage').then((m) => ({ default: m.ToolDetailPage })))
+const ProviderDetailPage = lazy(() => import('@/screens/catalogue/ProviderDetailPage').then((m) => ({ default: m.ProviderDetailPage })))
+const JobDetailPage = lazy(() => import('@/screens/opportunities/JobDetailPage').then((m) => ({ default: m.JobDetailPage })))
+const ApplyWithProfilePage = lazy(() => import('@/screens/opportunities/ApplyWithProfilePage').then((m) => ({ default: m.ApplyWithProfilePage })))
+const ApplicationsPage = lazy(() => import('@/screens/opportunities/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage })))
+const AdsCentrePage = lazy(() => import('@/screens/ads/AdsCentrePage').then((m) => ({ default: m.AdsCentrePage })))
+const CredentialHub = lazy(() => import('@/screens/more/CredentialHub').then((m) => ({ default: m.CredentialHub })))
+const AnalyticsPage = lazy(() => import('@/screens/more/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })))
+const CareerGrowthPage = lazy(() => import('@/screens/more/CareerGrowthPage').then((m) => ({ default: m.CareerGrowthPage })))
+const GrowthJourneyPage = lazy(() => import('@/screens/more/GrowthJourneyPage').then((m) => ({ default: m.GrowthJourneyPage })))
+const DirectConnectPage = lazy(() => import('@/screens/more/DirectConnectPage').then((m) => ({ default: m.DirectConnectPage })))
+const OrgDirectConnect = lazy(() => import('@/screens/orgworkspace/OrgDirectConnect').then((m) => ({ default: m.OrgDirectConnect })))
+const CollaborationHub = lazy(() => import('@/screens/more/CollaborationHub').then((m) => ({ default: m.CollaborationHub })))
+const DeveloperPlatform = lazy(() => import('@/screens/more/DeveloperPlatform').then((m) => ({ default: m.DeveloperPlatform })))
+const ApiCentre = lazy(() => import('@/screens/more/ApiCentre').then((m) => ({ default: m.ApiCentre })))
+const FeedbackCentre = lazy(() => import('@/screens/more/FeedbackCentre').then((m) => ({ default: m.FeedbackCentre })))
+const ReleaseNotes = lazy(() => import('@/screens/more/ReleaseNotes').then((m) => ({ default: m.ReleaseNotes })))
+const SecurityCentre = lazy(() => import('@/screens/more/SecurityCentre').then((m) => ({ default: m.SecurityCentre })))
+const TrustPassport = lazy(() => import('@/screens/trust/TrustPassport').then((m) => ({ default: m.TrustPassport })))
 
 const LEGAL_PATHS = new Set([
   '/terms',
@@ -629,7 +633,9 @@ function elementFor(route: RouteEntry): ReactElement {
 function RootLayout() {
   return (
     <>
-      <Outlet />
+      <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><ProfileLoader /></div>}>
+        <Outlet />
+      </Suspense>
       <CommandPalette />
       {/* Security fix: this tool sets staffRole to 'owner'/'internal_staff'
        * with one click and was previously mounted unconditionally, meaning

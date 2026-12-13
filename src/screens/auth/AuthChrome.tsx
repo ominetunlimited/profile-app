@@ -1,3 +1,4 @@
+import { WayBar } from '@/shared/ui/WayBar'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ColourModeSelect } from '@/shared/ui/ColourModeSelect'
 import { Artwork } from '@/shared/ui/Artwork'
@@ -44,6 +45,7 @@ export function AuthChrome({
           <ColourModeSelect className="h-8" />
         </div>
 
+        <WayBar home="/" />
         <Artwork name={art} className="mx-auto mb-5 w-full max-w-[300px] lg:hidden" />
 
         {progress && (
