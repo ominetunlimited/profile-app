@@ -1,11 +1,12 @@
+import { createPortal } from 'react-dom'
+import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { useState } from 'react'
 import { deleteMessage, getAttachments, getReactions, retrySend, discardFailed, toggleMessageReaction, type ChatMessage } from '@/app/messageStore'
 import { REACTIONS } from '@/app/reactionStore'
 import { REACTION_ICON } from '@/shared/ui/reactionIcons'
 import { RichText } from './richText'
 import { AttachmentView } from './AttachmentView'
-import { CClock, CCopy, CForward, CMore, CReply, CSelect, CSmile, CTicks, CTrash, CFlag } from './chatIcons'
-import { ChatMenu, MenuItem } from './ChatMenu'
+import { CClock, CCopy, CForward, CMore, CReply, CSelect, CTicks, CTrash, CFlag } from './chatIcons'
 
 function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
@@ -41,7 +42,6 @@ export function MessageBubble({
   showSender?: boolean
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [pickerOpen, setPickerOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const mine = message.senderEmail.toLowerCase() === ownerEmail.toLowerCase()
   const deleted = Boolean(message.deletedAt)
@@ -54,8 +54,8 @@ export function MessageBubble({
   function status() {
     if (!mine) return null
     if (message.status === 'sending') return <span aria-label="Sending" className="inline-flex"><CClock size={12} /></span>
-    if (message.status === 'failed') return <span aria-label="Failed" className="inline-flex font-bold text-[#FFB4AB]">!</span>
-    if (read) return <span aria-label="Read" className="inline-flex text-[#7DF3FF]"><CTicks double size={15} /></span>
+    if (message.status === 'failed') return <span aria-label="Failed" className="inline-flex font-bold text-danger">!</span>
+    if (read) return <span aria-label="Read" className="inline-flex text-accent"><CTicks double size={15} /></span>
     if (otherOnline) return <span aria-label="Delivered" className="inline-flex"><CTicks double size={15} /></span>
     return <span aria-label="Sent" className="inline-flex"><CTicks size={15} /></span>
   }
@@ -71,102 +71,86 @@ export function MessageBubble({
     setMenuOpen(false)
   }
 
+  const name = mine ? 'You' : displayName(message.senderEmail)
+  const act = (fn: () => void) => () => { fn(); setMenuOpen(false) }
+  const actions = [
+    { label: 'Reply', icon: <CReply size={20} />, run: act(onReply) },
+    { label: 'Forward', icon: <CForward size={20} />, run: act(onForward) },
+    ...(message.text ? [{ label: copied ? 'Copied' : 'Copy', icon: <CCopy size={20} />, run: copy }] : []),
+    { label: 'Select', icon: <CSelect size={20} />, run: act(onToggleSelect) },
+    mine ? { label: 'Delete', icon: <CTrash size={20} />, run: act(() => void deleteMessage(message)) } : { label: 'Report', icon: <CFlag size={20} />, run: act(onReport) },
+  ]
+  const usable = !deleted && message.status === 'sent' && !selectMode
+
   return (
-    <div className={`group flex items-end gap-2 ${mine ? 'flex-row-reverse' : ''}`} data-message-id={message.id}>
-      {selectMode && (
-        <input type="checkbox" checked={selected} onChange={onToggleSelect} aria-label="Select message" className="mb-3 flex-none" />
-      )}
-      <div className={`relative max-w-[78%] md:max-w-[72%] ${mine ? 'items-end' : 'items-start'} flex flex-col`}>
-        <div className={`rounded-[20px] px-3.5 py-2 text-[14px] leading-relaxed shadow-sm ${mine ? 'rounded-ee-md bg-gradient-to-br from-[#1565D8] to-[#0A2E8A] text-white' : 'rounded-es-md border border-border bg-surface text-text-0'} ${selected ? 'ring-2 ring-accent' : ''}`}>
-          {showSender && !mine && <div className="mb-0.5 text-[11px] font-semibold text-accent">{displayName(message.senderEmail)}</div>}
+    <div className={`group flex gap-3 rounded-xl px-1 py-1 ${selected ? 'bg-accent-soft' : ''}`} data-message-id={message.id}
+      onContextMenu={(e) => { if (usable) { e.preventDefault(); setMenuOpen(true) } }}>
+      {selectMode && <input type="checkbox" checked={selected} onChange={onToggleSelect} aria-label="Select message" className="mt-3 flex-none" />}
+      <div className="flex-none"><UserAvatar ownerEmail={message.senderEmail} name={displayName(message.senderEmail)} size={36} /></div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <span className="truncate text-[13.5px] font-bold text-text-0">{showSender || !mine ? displayName(message.senderEmail) : name}</span>
+          <span className="flex-none text-[11px] text-text-2">· {timeLabel(message.sentAt)}</span>
+          <span className="flex-none text-text-2">{status()}</span>
+          {usable && <button type="button" onClick={() => setMenuOpen(true)} aria-label="React, reply and more" className="ms-auto flex h-8 w-8 flex-none items-center justify-center rounded-full text-text-2 hover:bg-surface-sunken"><CMore size={18} /></button>}
+        </div>
+        <div className="break-words text-[14.5px] leading-relaxed text-text-0">
           {quoted && (
-            <div className="mb-1.5 rounded-lg border-s-2 border-current/50 bg-black/10 px-2 py-1 text-xs opacity-90">
-              <div className="font-semibold">{displayName(quoted.senderEmail)}</div>
+            <div className="my-1 rounded-r-lg border-s-[3px] border-accent bg-surface-sunken px-3 py-1.5 text-xs text-text-1">
+              <div className="font-bold text-text-0">{displayName(quoted.senderEmail)}</div>
               <div className="line-clamp-2">{quoted.deletedAt ? 'Message deleted' : quoted.text || 'Attachment'}</div>
             </div>
           )}
-          {deleted ? (
-            <span className="italic opacity-70">This message was deleted</span>
-          ) : (
+          {deleted ? <span className="italic text-text-2">This message was deleted</span> : (
             <>
-              {attachments.length > 0 && (
-                <div className="mb-1 flex flex-col gap-1.5">
-                  {attachments.map((a) => (
-                    <AttachmentView key={a.id} attachment={a} />
-                  ))}
-                </div>
-              )}
-              {message.kind === 'attachment' && attachments.length === 0 && message.status === 'sent' && <div className="text-xs opacity-70">Loading attachment…</div>}
+              {attachments.length > 0 && <div className="my-1 flex max-w-full flex-col gap-1.5">{attachments.map((a) => <AttachmentView key={a.id} attachment={a} />)}</div>}
+              {message.kind === 'attachment' && attachments.length === 0 && message.status === 'sent' && <div className="text-xs text-text-2">Loading attachment…</div>}
               {message.text && <RichText text={message.text} />}
             </>
           )}
-          <div className={`mt-0.5 flex items-center justify-end gap-1 text-[10.5px] ${mine ? 'text-white/75' : 'text-text-2'}`}>
-            <span>{timeLabel(message.sentAt)}</span>
-            {status()}
-          </div>
         </div>
-
         {grouped.length > 0 && !deleted && (
-          <div className="-mt-1.5 flex flex-wrap gap-1 px-1">
+          <div className="mt-1 flex flex-wrap gap-1.5">
             {grouped.map((r) => {
               const Icon = REACTION_ICON[r.type]
               return (
-                <button
-                  key={r.type}
-                  onClick={() => toggleMessageReaction(message.id, ownerEmail, r.type)}
-                  aria-label={`${r.label} ${r.count}`}
-                  className={`flex items-center gap-0.5 rounded-full border bg-surface px-1.5 py-0.5 text-[10.5px] ${myReaction === r.type ? 'border-accent text-accent' : 'border-border text-text-1'}`}
-                >
-                  <Icon size={12} />
-                  {r.count}
+                <button key={r.type} type="button" onClick={() => toggleMessageReaction(message.id, ownerEmail, r.type)} aria-label={`${r.label} ${r.count}`}
+                  className={`flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-semibold ${myReaction === r.type ? 'border-accent bg-accent-soft text-accent' : 'border-border text-text-1'}`}>
+                  <Icon size={15} />{r.count}
                 </button>
               )
             })}
           </div>
         )}
-
         {message.status === 'failed' && (
-          <div className="mt-0.5 flex gap-2 text-[11px]">
+          <div className="mt-1 flex gap-3 text-xs">
             <span className="text-danger">Not sent.</span>
-            <button className="font-semibold text-accent" onClick={() => message.clientId && retrySend(message.conversationId, message.clientId)}>
-              Retry
-            </button>
-            <button className="font-semibold text-text-1" onClick={() => message.clientId && discardFailed(message.conversationId, message.clientId)}>
-              Discard
-            </button>
+            <button type="button" className="font-semibold text-accent" onClick={() => message.clientId && retrySend(message.conversationId, message.clientId)}>Retry</button>
+            <button type="button" className="font-semibold text-text-1" onClick={() => message.clientId && discardFailed(message.conversationId, message.clientId)}>Discard</button>
           </div>
         )}
       </div>
 
-      {!deleted && message.status === 'sent' && !selectMode && (
-        <div className="relative flex flex-none items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 max-sm:opacity-100">
-          <button onClick={() => setPickerOpen((v) => !v)} aria-label="React" title="React" className="flex h-7 w-7 items-center justify-center rounded-full text-text-2 hover:bg-surface-sunken hover:text-text-0"><CSmile size={16} /></button>
-          <button onClick={onReply} aria-label="Reply" title="Reply" className="flex h-7 w-7 items-center justify-center rounded-full text-text-2 hover:bg-surface-sunken hover:text-text-0"><CReply size={16} /></button>
-          <button onClick={() => setMenuOpen((v) => !v)} aria-label="Message actions" aria-haspopup="menu" aria-expanded={menuOpen} title="More" className="flex h-7 w-7 items-center justify-center rounded-full text-text-2 hover:bg-surface-sunken hover:text-text-0"><CMore size={16} /></button>
-          <ChatMenu open={menuOpen} onClose={() => setMenuOpen(false)} align={mine ? 'right' : 'left'} up label="Message actions">
-            {message.text && <MenuItem icon={<CCopy size={17} />} onClick={copy}>{copied ? 'Copied' : 'Copy'}</MenuItem>}
-            <MenuItem icon={<CForward size={17} />} onClick={() => { onForward(); setMenuOpen(false) }}>Forward</MenuItem>
-            <MenuItem icon={<CSelect size={17} />} onClick={() => { onToggleSelect(); setMenuOpen(false) }}>Select</MenuItem>
-            {mine ? (
-              <MenuItem danger icon={<CTrash size={17} />} onClick={() => { deleteMessage(message); setMenuOpen(false) }}>Delete</MenuItem>
-            ) : (
-              <MenuItem danger icon={<CFlag size={17} />} onClick={() => { onReport(); setMenuOpen(false) }}>Report</MenuItem>
-            )}
-          </ChatMenu>
-          {pickerOpen && (
-            <div className={`absolute bottom-full z-20 mb-2 flex gap-0.5 rounded-full border border-border bg-surface p-1.5 shadow-xl ${mine ? 'right-0' : 'left-0'}`}>
+      {menuOpen && createPortal(
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45 sm:items-center" onClick={() => setMenuOpen(false)}>
+          <div role="dialog" aria-label="Message actions" onClick={(e) => e.stopPropagation()} className="sheet max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl border border-border bg-surface px-4 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl sm:w-[380px] sm:rounded-3xl">
+            <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-border sm:hidden" />
+            <div className="grid grid-cols-3 gap-2">
               {REACTIONS.map((r) => {
                 const Icon = REACTION_ICON[r.type]
                 return (
-                  <button key={r.type} aria-label={r.label} title={r.label} onClick={() => { toggleMessageReaction(message.id, ownerEmail, r.type); setPickerOpen(false) }} className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-110 hover:bg-surface-sunken ${myReaction === r.type ? 'bg-accent-soft text-accent' : 'text-text-1'}`}>
-                    <Icon size={19} />
+                  <button key={r.type} type="button" aria-pressed={myReaction === r.type} onClick={act(() => void toggleMessageReaction(message.id, ownerEmail, r.type))}
+                    className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-2.5 text-[11px] font-semibold ${myReaction === r.type ? 'bg-accent-soft text-accent' : 'bg-surface-sunken text-text-0'}`}>
+                    <Icon size={24} />{r.label}
                   </button>
                 )
               })}
             </div>
-          )}
-        </div>
-      )}
+            <div className="mt-3 divide-y divide-border">
+              {actions.map((a) => <button key={a.label} type="button" onClick={a.run} className="flex min-h-[48px] w-full items-center gap-4 text-start text-[15px] font-medium text-text-0">{a.icon}{a.label}</button>)}
+            </div>
+          </div>
+        </div>, document.body)}
     </div>
   )
 }

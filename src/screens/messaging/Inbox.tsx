@@ -1,5 +1,6 @@
+import { NetworkPipeline } from './NetworkPipeline'
 import { useState } from 'react'
-import { listConversations, useChatVersion } from '@/app/messageStore'
+import { listConversations, startConversationWith, useChatVersion } from '@/app/messageStore'
 import { findAccountByEmail } from '@/app/demoAccountStore'
 import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { ChatThread } from './ChatThread'
@@ -31,7 +32,7 @@ export function Inbox({ owner, activeId, onOpen }: { owner: string; activeId: st
       }
     })
   return (
-    <InboxView rows={rows} meta={meta} activeId={activeId} onOpen={onOpen} onMeta={onMeta} extra={<InterviewRooms />}
+    <InboxView rows={rows} meta={meta} activeId={activeId} onOpen={onOpen} onMeta={onMeta} extra={<><NetworkPipeline owner={owner} onMessage={(email) => void startConversationWith(email).then(onOpen)} /><InterviewRooms /></>}
       onDraft={(text) => window.dispatchEvent(new CustomEvent('profile:draft', { detail: text }))}
       thread={activeId
         ? <ChatThread embedded ownerEmail={owner} conversationId={activeId} onBack={() => onOpen(null)} />

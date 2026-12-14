@@ -33,3 +33,9 @@ a.rounded-2xl:hover, button.rounded-2xl:hover { translate: 0 -2px; box-shadow: 0
 
 /* Chat canvas: a quiet node pattern behind conversations. */
 .chat-canvas { background-color: var(--surface-sunken); background-image: radial-gradient(color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1.5px), linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 55%); background-size: 22px 22px, 100% 100%; }
+
+/* Message actions sheet */
+@keyframes sheet-up { from { translate: 0 24px; opacity: 0; } }
+.sheet { animation: sheet-up .22s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+@media (max-width: 767px) { .chat-canvas { background: var(--surface); } }
