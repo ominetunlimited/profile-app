@@ -1,3 +1,4 @@
+import { WayBar } from '@/shared/ui/WayBar'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAdmin } from '@/app/AdminContext'
@@ -74,7 +75,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-8 py-8">{children}</main>
+      <main className="min-w-0 flex-1 px-8 py-8">
+        <WayBar home="/admin" />{children}</main>
     </div>
   )
 }

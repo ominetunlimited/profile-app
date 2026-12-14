@@ -1,3 +1,4 @@
+import { SectionPager, WayBar } from './WayBar'
 import { NavHome, NavConnect, NavRecord, NavOpportunity, NavCv } from '@/shared/ui/ominet/navIcons'
 import { ProfileBackground } from '@/shared/ui/profile'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -170,7 +171,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex">
         {showRail && <NavRail onOpenAll={() => setHamburgerOpen(true)} />}
         <main id="main" className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:pb-0">
-          {children}
+          <WayBar />
+          <div>{children}</div>
+          {showRail && <SectionPager />}
         </main>
       </div>
 

@@ -17,3 +17,19 @@
 
 /* Phones: heavier line so icons read clearly in the hand. */
 @media (max-width: 640px) { .oi-icon path { stroke-width: 2.2; } }
+
+/* Motion and feel */
+.way-btn { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.way-btn:not(:disabled):hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 22px -12px var(--accent); }
+button:not(:disabled):active, a:active { scale: .97; }
+a.rounded-2xl, button.rounded-2xl { transition: translate .2s ease, box-shadow .2s ease; }
+a.rounded-2xl:hover, button.rounded-2xl:hover { translate: 0 -2px; box-shadow: 0 14px 30px -20px var(--accent); }
+@supports (animation-timeline: scroll()) {
+  body::after { content: ''; position: fixed; z-index: 60; inset: 0 0 auto; height: 3px; transform-origin: left; pointer-events: none;
+    background: linear-gradient(90deg, #05E1F7, #9013F2, #F6A04D); animation: read-progress linear both; animation-timeline: scroll(); }
+}
+@keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .way-btn, a.rounded-2xl, button.rounded-2xl { transition: none; } }
+
+/* Chat canvas: a quiet node pattern behind conversations. */
+.chat-canvas { background-color: var(--surface-sunken); background-image: radial-gradient(color-mix(in srgb, var(--accent) 14%, transparent) 1px, transparent 1.5px), linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 55%); background-size: 22px 22px, 100% 100%; }

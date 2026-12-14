@@ -201,7 +201,7 @@ export function ChatThread({ ownerEmail, conversationId, onBack, groupTitle, emb
         </div>
       )}
 
-      <div ref={scroller} onScroll={onScroll} className="flex-1 overflow-y-auto bg-surface-sunken px-3 py-5 md:px-6">
+      <div ref={scroller} onScroll={onScroll} className="flex-1 chat-canvas overflow-y-auto bg-surface-sunken px-3 py-5 md:px-6">
         {hasEarlier(conversationId) && (
           <div className="mb-3 text-center">
             <button
