@@ -37,6 +37,7 @@ export function ChatComposer({
   const [recording, setRecording] = useState<{ startedAt: number } | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [attachOpen, setAttachOpen] = useState(false)
+  const [emojiOpen, setEmojiOpen] = useState(false)
   useEffect(() => {
     const put = (e: Event) => setDraft((e as CustomEvent<string>).detail)
     window.addEventListener('profile:draft', put)
@@ -245,6 +246,13 @@ export function ChatComposer({
                 ))}
               </div>
             )}
+            {emojiOpen && (
+              <div className="grid grid-cols-8 gap-1 border-b border-border p-2">
+                {['👍', '👏', '🙏', '🤝', '💼', '🎯', '✅', '🚀', '💡', '🎉', '🔥', '⭐', '📌', '📅', '📎', '📈', '😊', '😄', '🙂', '😉', '🤔', '😮', '💪', '❤️'].map((e) => (
+                  <button key={e} type="button" className="h-10 rounded-xl text-[22px] hover:bg-surface-sunken" onClick={() => setDraft((d) => d + e)}>{e}</button>
+                ))}
+              </div>
+            )}
             <div className="flex items-end gap-1 px-2 py-2">
               <div className="relative flex-none">
                 <button type="button" onClick={() => setAttachOpen((v) => !v)} aria-label="Attach" aria-haspopup="menu" aria-expanded={attachOpen} title="Attach" className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-surface-sunken ${attachOpen ? 'bg-surface-sunken text-accent' : 'text-text-1'}`}><CAttach size={21} /></button>
@@ -256,6 +264,7 @@ export function ChatComposer({
                 <input ref={photoRef} type="file" multiple accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
                 <input ref={fileRef} type="file" multiple accept={CHAT_ACCEPT} className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
               </div>
+              <button type="button" onClick={() => setEmojiOpen((v) => !v)} aria-label="Emoji" aria-pressed={emojiOpen} className="flex h-10 w-9 flex-none items-center justify-center text-[20px] grayscale">🙂</button>
               <textarea
                 ref={textRef}
                 value={draft}
