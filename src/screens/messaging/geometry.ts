@@ -1,4 +1,4 @@
-/** Find the page in a photo and flatten it. Corners are fractions of the image, clockwise from top left. */
+/** Flatten the area the person marked. Corners are fractions of the image, clockwise from top left. */
 export type Quad = [number, number][]
 export const FULL: Quad = [[0, 0], [1, 0], [1, 1], [0, 1]]
 
@@ -8,54 +8,6 @@ function pixels(source: CanvasImageSource, w: number, h: number) {
   const ctx = c.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(source, 0, 0, w, h)
   return ctx.getImageData(0, 0, w, h)
-}
-
-/** Paper is the largest bright region. Returns the whole image when the result is not a believable page. */
-export function detectPage(source: ImageBitmap): Quad {
-  const s = 360 / Math.max(source.width, source.height)
-  const w = Math.round(source.width * s), h = Math.round(source.height * s), n = w * h
-  const d = pixels(source, w, h).data
-  // Paper is bright and fairly colourless, so subtract saturation from brightness.
-  const g = new Uint8Array(n), hist = new Array<number>(256).fill(0)
-  for (let i = 0; i < n; i++) {
-    const r = d[i * 4], gr = d[i * 4 + 1], b = d[i * 4 + 2]
-    g[i] = Math.max(0, (r + gr + b) / 3 - (Math.max(r, gr, b) - Math.min(r, gr, b)) * 0.5)
-    hist[g[i]]++ // count the stored whole number, not the fraction
-  }
-  const sum = hist.reduce((a, c, v) => a + c * v, 0)
-  let wb = 0, sb = 0, best = 0, cut = 127
-  for (let v = 0; v < 256; v++) {
-    wb += hist[v]; sb += hist[v] * v
-    if (!wb || wb === n) continue
-    const gap = wb * (n - wb) * (sb / wb - (sum - sb) / (n - wb)) ** 2
-    if (gap > best) { best = gap; cut = v }
-  }
-  const seen = new Uint8Array(n)
-  let page: number[] = []
-  for (let start = 0; start < n; start++) {
-    if (seen[start] || g[start] <= cut) continue
-    const region = [start]
-    seen[start] = 1
-    for (let k = 0; k < region.length; k++) {
-      const p = region[k], x = p % w
-      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) {
-        if (q >= 0 && q < n && !seen[q] && g[q] > cut) { seen[q] = 1; region.push(q) }
-      }
-    }
-    if (region.length > page.length) page = region
-  }
-  if (page.length < n * 0.2) return FULL
-  const pick = (score: (x: number, y: number) => number): [number, number] => {
-    let at = page[0], top = -Infinity
-    for (const p of page) { const v = score(p % w, (p / w) | 0); if (v > top) { top = v; at = p } }
-    return [(at % w) / (w - 1), ((at / w) | 0) / (h - 1)]
-  }
-  const quad: Quad = [pick((x, y) => -x - y), pick((x, y) => x - y), pick((x, y) => x + y), pick((x, y) => y - x)]
-  const area = Math.abs(quad.reduce((a, [x, y], i) => a + x * quad[(i + 1) % 4][1] - quad[(i + 1) % 4][0] * y, 0)) / 2
-  if (area <= 0.2) return FULL
-  // Pull the corners in very slightly so no sliver of the table is left on the page.
-  const cx = quad.reduce((a, p) => a + p[0], 0) / 4, cy = quad.reduce((a, p) => a + p[1], 0) / 4
-  return quad.map(([x, y]) => [x + (cx - x) * 0.012, y + (cy - y) * 0.012])
 }
 
 /** Perspective correction: map each output pixel back into the photo. */

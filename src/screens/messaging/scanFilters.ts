@@ -6,11 +6,23 @@ export type Filter = (typeof FILTERS)[number]
 function paperMap(d: Uint8ClampedArray, w: number, h: number) {
   const t = Math.max(16, Math.round(Math.max(w, h) / 24)), cols = Math.ceil(w / t), rows = Math.ceil(h / t)
   const map = new Float32Array(cols * rows * 3)
+  // The page's own brightness. A dark table is never mistaken for shaded paper and washed out.
+  const sample: number[] = []
+  for (let i = 0; i < d.length; i += 4 * 97) sample.push(d[i] + d[i + 1] + d[i + 2])
+  sample.sort((a, b) => a - b)
+  const floor = Math.max(70, (sample[Math.floor(sample.length * 0.9)] / 3) * 0.55)
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let k = 0; k < 3; k++) {
     const v: number[] = []
     for (let y = r * t; y < Math.min(h, (r + 1) * t); y += 3) for (let x = c * t; x < Math.min(w, (c + 1) * t); x += 3) v.push(d[(y * w + x) * 4 + k])
     v.sort((a, b) => a - b)
-    map[(r * cols + c) * 3 + k] = Math.max(70, v[Math.floor(v.length * 0.9)] ?? 255)
+    map[(r * cols + c) * 3 + k] = Math.max(floor, v[Math.floor(v.length * 0.9)] ?? 255)
+  }
+  // Each tile takes the brightest value nearby, so the edge of a page casts no halo onto the table.
+  const raw = map.slice()
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let k = 0; k < 3; k++) {
+    for (let y = Math.max(0, r - 2); y <= Math.min(rows - 1, r + 2); y++) for (let x = Math.max(0, c - 2); x <= Math.min(cols - 1, c + 2); x++) {
+      map[(r * cols + c) * 3 + k] = Math.max(map[(r * cols + c) * 3 + k], raw[(y * cols + x) * 3 + k])
+    }
   }
   return (x: number, y: number, k: number) => {
     const fx = Math.min(cols - 1, Math.max(0, x / t - 0.5)), fy = Math.min(rows - 1, Math.max(0, y / t - 0.5))

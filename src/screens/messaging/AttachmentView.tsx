@@ -44,7 +44,7 @@ function ImageAttachment({ attachment }: { attachment: MessageAttachment }) {
         {failed ? (
           <span className="flex h-full items-center justify-center text-xs">Image unavailable</span>
         ) : url ? (
-          <img src={url} alt={attachment.fileName} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          <img src={url} alt={attachment.fileName} loading="lazy" decoding="async" className="h-full w-full object-contain" />
         ) : (
           <span className="block h-full w-full animate-pulse bg-black/10" />
         )}
