@@ -1,3 +1,4 @@
+import { DocumentScanner } from './DocumentScanner'
 import { useEffect, useRef, useState } from 'react'
 import { sendMessage, type AttachmentInput, type ChatMessage } from '@/app/messageStore'
 import { CameraCapture } from '@/shared/ui/CameraCapture'
@@ -38,6 +39,8 @@ export function ChatComposer({
   const [elapsed, setElapsed] = useState(0)
   const [attachOpen, setAttachOpen] = useState(false)
   const [emojiOpen, setEmojiOpen] = useState(false)
+  const [scanOpen, setScanOpen] = useState(false)
+  const cvRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const put = (e: Event) => setDraft((e as CustomEvent<string>).detail)
     window.addEventListener('profile:draft', put)
@@ -260,6 +263,14 @@ export function ChatComposer({
                   <MenuItem icon={<CImage size={18} />} onClick={() => { setAttachOpen(false); photoRef.current?.click() }}>Photo</MenuItem>
                   <MenuItem icon={<CCamera size={18} />} onClick={() => { setAttachOpen(false); setCameraOpen(true) }}>Camera</MenuItem>
                   <MenuItem icon={<CFile size={18} />} onClick={() => { setAttachOpen(false); fileRef.current?.click() }}>Document</MenuItem>
+                  <MenuItem icon={<CCamera size={18} />} onClick={() => { setAttachOpen(false); setScanOpen(true) }}>Scan</MenuItem>
+                  <MenuItem icon={<CFile size={18} />} onClick={() => { setAttachOpen(false); cvRef.current?.click() }}>CV / Résumé</MenuItem>
+                  <MenuItem icon={<CFile size={18} />} onClick={() => {
+                    setAttachOpen(false)
+                    navigator.geolocation?.getCurrentPosition(
+                      ({ coords }) => setDraft((d) => `${d}${d ? '\n' : ''}My location: https://maps.google.com/?q=${coords.latitude.toFixed(5)},${coords.longitude.toFixed(5)}`),
+                      () => setError('Location was not shared. Check your browser permission.'))
+                  }}>Location</MenuItem>
                 </ChatMenu>
                 <input ref={photoRef} type="file" multiple accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
                 <input ref={fileRef} type="file" multiple accept={CHAT_ACCEPT} className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
@@ -290,6 +301,8 @@ export function ChatComposer({
           </>
         )}
       </div>
+      <input ref={cvRef} type="file" accept=".pdf,application/pdf" className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) void addFiles(e.target.files); e.target.value = '' }} />
+      {scanOpen && <DocumentScanner onClose={() => setScanOpen(false)} onDone={(f) => void addFiles([f])} onText={(t) => setDraft((d) => (d ? `${d}\n${t}` : t))} />}
       <CameraCapture open={cameraOpen} onClose={() => setCameraOpen(false)} onCapture={(f) => void addFiles([f])} title="Take a photo" guide="none" />
     </div>
   )
