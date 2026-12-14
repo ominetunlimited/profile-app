@@ -93,6 +93,7 @@ export function DocumentScanner({ onClose, onDone, onText }: { onClose: () => vo
   const [text, setText] = useState('')
   const [shown, setShown] = useState('')
   const stroke = useRef<Stroke | null>(null)
+  const [skew, setSkew] = useState(false)
   const drag = useRef<{ ids: number[]; from: [number, number]; quad: Quad } | null>(null)
   const page = pages[at]
 
@@ -118,6 +119,14 @@ export function DocumentScanner({ onClose, onDone, onText }: { onClose: () => vo
       else { setAt(pages.length); setPages([...pages, ...added]) }
       setMode('filter'); setText(''); setBusy('')
     } catch { setBusy('That image could not be opened.') }
+  }
+  const rotate = async () => {
+    const c = document.createElement('canvas')
+    c.width = page.source.height; c.height = page.source.width
+    const ctx = c.getContext('2d')!
+    ctx.translate(c.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(page.source, 0, 0)
+    const turned = page.quad.map(([x, y]) => [1 - y, x] as [number, number])
+    change({ source: await createImageBitmap(c), url: c.toDataURL('image/jpeg', 0.92), quad: [turned[3], turned[0], turned[1], turned[2]], strokes: [] })
   }
   const read = async () => {
     setMode('text'); setBusy('Reading text…')
@@ -179,7 +188,20 @@ export function DocumentScanner({ onClose, onDone, onText }: { onClose: () => vo
                     let dx = p[0] - g.from[0], dy = p[1] - g.from[1]
                     // Stop at the photo's edge so the box keeps its shape when moved.
                     for (const i of g.ids) { dx = Math.min(1 - g.quad[i][0], Math.max(-g.quad[i][0], dx)); dy = Math.min(1 - g.quad[i][1], Math.max(-g.quad[i][1], dy)) }
-                    change({ quad: g.quad.map(([x, y], i) => (g.ids.includes(i) ? [x + dx, y + dy] : [x, y])), strokes: [] })
+                    if (skew || g.ids.length === 4) {
+                      change({ quad: g.quad.map(([x, y], i) => (g.ids.includes(i) ? [x + dx, y + dy] : [x, y])), strokes: [] })
+                      return
+                    }
+                    // A rectangle: a corner moves its two sides, an edge handle moves one.
+                    const raw = [p[0] - g.from[0], p[1] - g.from[1]]
+                    const xs = g.quad.map((q) => q[0]), ys = g.quad.map((q) => q[1])
+                    let l = Math.min(...xs), t = Math.min(...ys), r = Math.max(...xs), b = Math.max(...ys)
+                    const key = g.ids.join('')
+                    if (['0', '3', '30'].includes(key)) l = Math.min(r - 0.08, Math.max(0, l + raw[0]))
+                    if (['1', '2', '12'].includes(key)) r = Math.max(l + 0.08, Math.min(1, r + raw[0]))
+                    if (['0', '1', '01'].includes(key)) t = Math.min(b - 0.08, Math.max(0, t + raw[1]))
+                    if (['2', '3', '23'].includes(key)) b = Math.max(t + 0.08, Math.min(1, b + raw[1]))
+                    change({ quad: [[l, t], [r, t], [r, b], [l, b]], strokes: [] })
                   }}
                   onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}>
                   <img src={page.url} alt="Original photo" draggable={false} className="max-h-[calc(100cqh-48px)] max-w-[calc(100cqw-48px)]" />
@@ -209,7 +231,7 @@ export function DocumentScanner({ onClose, onDone, onText }: { onClose: () => vo
           <ScrollRow>
             {mode === 'filter' && FILTERS.map((f) => <button key={f} type="button" aria-pressed={page.filter === f} onClick={() => change({ filter: f })} className={page.filter === f ? `${solid} flex-none` : quiet}>{f}</button>)}
             {mode === 'crop' && <>
-              <span className="flex-none text-xs text-text-1">Drag to trim.</span>
+              <button type="button" aria-pressed={skew} className={skew ? `${solid} flex-none` : quiet} onClick={() => { setSkew(!skew); if (skew) change({ quad: FULL, strokes: [] }) }}>Straighten</button>
               <button type="button" className={quiet} onClick={() => change({ quad: FULL, strokes: [] })}>Reset</button>
               <button type="button" className={`${solid} flex-none`} onClick={() => setMode('filter')}>Done</button>
             </>}
@@ -235,7 +257,7 @@ export function DocumentScanner({ onClose, onDone, onText }: { onClose: () => vo
             {tool('Filter', '✨', () => setMode('filter'), mode === 'filter')}
             {tool('Crop', '⛶', () => setMode('crop'), mode === 'crop')}
             {tool('Size', '📐', () => setMode('size'), mode === 'size')}
-            {tool('Rotate', '⟳', () => change({ turn: (page.turn + 1) % 4, strokes: [] }))}
+            {tool('Rotate', '⟳', () => void rotate())}
             {tool('Eraser', '🧽', () => setMode('erase'), mode === 'erase')}
             {tool('OCR', '🔤', () => void read(), mode === 'text')}
             {picker(<><span aria-hidden className="text-xl leading-none">↺</span>Retake</>, true, 'min-w-[60px] flex-1 flex-col gap-1 rounded-2xl py-2 text-[11px] font-bold text-text-0', true)}
