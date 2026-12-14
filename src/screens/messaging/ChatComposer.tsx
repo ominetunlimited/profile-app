@@ -37,6 +37,11 @@ export function ChatComposer({
   const [recording, setRecording] = useState<{ startedAt: number } | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [attachOpen, setAttachOpen] = useState(false)
+  useEffect(() => {
+    const put = (e: Event) => setDraft((e as CustomEvent<string>).detail)
+    window.addEventListener('profile:draft', put)
+    return () => window.removeEventListener('profile:draft', put)
+  }, [])
   const [fmtOpen, setFmtOpen] = useState(false)
   const discardRef = useRef(false)
   const photoRef = useRef<HTMLInputElement>(null)
