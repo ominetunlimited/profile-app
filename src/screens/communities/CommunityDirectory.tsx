@@ -68,9 +68,9 @@ export function CommunityDirectory() {
     const membership = membershipOf(c.id, owner)
     const requested = pendingRequestFor(c.id, owner)
     const stats = countsFor(c.id)
-    const actionBase = 'mt-4 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl px-3 text-sm font-semibold'
+    const actionBase = 'mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-3 text-sm font-bold'
     return (
-      <article key={c.id} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition hover:border-border-strong">
+      <article key={c.id} className="flex flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_18px_45px_-34px_rgba(22,40,143,.55)] transition duration-200 hover:-translate-y-0.5 hover:border-accent">
         <CoverBand community={c} />
         <div className="flex flex-1 flex-col px-4 pb-4">
           <div className="-mt-7 mb-2 flex items-end justify-between">
@@ -80,7 +80,7 @@ export function CommunityDirectory() {
               {role && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold capitalize text-accent">{role}</span>}
             </div>
           </div>
-          <Link to={`/communities/${c.slug}`} className="font-heading text-[15px] font-bold leading-snug text-text-0 no-underline hover:text-accent">
+          <Link to={`/communities/${c.slug}`} className="font-heading text-base font-extrabold leading-snug text-text-0 no-underline hover:text-accent">
             {c.name}
           </Link>
           <div className="mt-1 text-xs text-text-2">
@@ -170,7 +170,7 @@ export function CommunityDirectory() {
                 role="tab"
                 aria-selected={tab === key}
                 onClick={() => setTab(key)}
-                className={`min-h-[40px] rounded-xl px-4 text-sm font-semibold transition ${tab === key ? 'bg-accent-solid text-white' : 'border border-border bg-surface text-text-1 hover:text-text-0'}`}
+                className={`min-h-[44px] rounded-full px-5 text-sm font-bold transition ${tab === key ? 'bg-accent-solid text-white' : 'border border-border bg-surface text-text-1 hover:text-text-0'}`}
               >
                 {label}
               </button>
@@ -202,7 +202,7 @@ export function CommunityDirectory() {
 
 function CoverBand({ community }: { community: Community }) {
   const url = useCommunityImage(community.coverPath)
-  return <img src={url ?? defaultCoverFor(community.id)} alt="" loading="lazy" className="aspect-[4/1] min-h-[88px] w-full object-cover" />
+  return <img src={url ?? defaultCoverFor(community.id)} alt="" loading="lazy" className="aspect-[3/1] min-h-[96px] w-full object-cover" />
 }
 
 function CreateCommunityModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {

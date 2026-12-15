@@ -47,6 +47,10 @@ import { PencilEditable } from '@/shared/ui/EditablePhoto'
 import { defaultCoverFor } from '@/shared/brand/covers'
 import { CommunityManage } from './CommunityManage'
 
+const ago = (iso: string) => {
+  const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000)
+  return m < 1 ? 'now' : m < 60 ? `${Math.floor(m)}m` : m < 1440 ? `${Math.floor(m / 60)}h` : m < 10080 ? `${Math.floor(m / 1440)}d` : new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
 const name = (email: string) => findAccountByEmail(email)?.legalName ?? email
 const ROLE_RANK: Record<CommunityRole, number> = { owner: 4, admin: 3, moderator: 2, member: 1 }
 
@@ -98,21 +102,21 @@ export function CommunityDetail() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-[800px] px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-[860px] px-3 py-4 sm:px-6 sm:py-6">
         <Link to="/communities" className="mb-3 inline-block text-sm font-semibold text-accent">
           ← Communities
         </Link>
 
-        <div className="mb-4 overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="mb-3 overflow-hidden rounded-3xl border border-border bg-surface shadow-[0_24px_60px_-40px_rgba(22,40,143,.5)]">
           <PencilEditable label="Edit cover photo" badgeClassName={canEditImages ? 'right-2 top-2' : 'hidden'} onPick={(f) => void uploadCommunityImage(community.id, 'cover', f).catch(() => undefined)}>
-            <img src={cover ?? defaultCoverFor(community.id)} alt="" className="aspect-[4/1] min-h-[96px] w-full object-cover" />
+            <img src={cover ?? defaultCoverFor(community.id)} alt="" className="aspect-[3/1] min-h-[110px] w-full object-cover" />
           </PencilEditable>
-          <div className="flex flex-wrap items-start gap-3 p-4">
-            <PencilEditable label="Edit community image" className="-mt-10 rounded-xl border-2 border-surface bg-surface" size="sm" badgeClassName={canEditImages ? '-bottom-1 -right-1' : 'hidden'} onPick={(f) => void uploadCommunityImage(community.id, 'avatar', f).catch(() => undefined)}>
-              <CommunityAvatar community={community} size={56} />
+          <div className="flex flex-wrap items-start gap-x-3 gap-y-4 p-4 sm:p-5">
+            <PencilEditable label="Edit community image" className="-mt-12 rounded-3xl border-4 border-surface bg-surface shadow-lg" size="sm" badgeClassName={canEditImages ? '-bottom-1 -right-1' : 'hidden'} onPick={(f) => void uploadCommunityImage(community.id, 'avatar', f).catch(() => undefined)}>
+              <CommunityAvatar community={community} size={72} />
             </PencilEditable>
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold leading-tight tracking-tight text-text-0">{community.name}</h1>
+              <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-text-0 sm:text-2xl">{community.name}</h1>
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-2">
                 <span>{community.type}</span>·<span>{community.kind === 'group' ? 'Group' : 'Community'}</span>·
                 <span>
@@ -123,7 +127,7 @@ export function CommunityDetail() {
                 {role && <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold capitalize text-accent">{role}</span>}
               </div>
             </div>
-            <MembershipButton community={community} owner={owner} signedIn={!!account} role={role} banned={banned} />
+            <div className="w-full sm:w-auto"><MembershipButton community={community} owner={owner} signedIn={!!account} role={role} banned={banned} /></div>
           </div>
         </div>
 
@@ -131,14 +135,14 @@ export function CommunityDetail() {
 
         {!banned && (
           <>
-            <div className="mb-5 mt-1 flex flex-wrap gap-[7px]" role="tablist">
+            <div className="sticky top-0 z-20 -mx-3 mb-4 flex touch-pan-x overflow-x-auto overscroll-x-contain border-b border-border bg-surface/95 px-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-2" role="tablist">
               {tabs.map(([key, label]) => (
                 <button
                   key={key}
                   role="tab"
                   aria-selected={tab === key}
                   onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set('tab', key); n.delete('post'); return n })}
-                  className={`whitespace-nowrap rounded-[9px] border-[1.5px] px-[13px] py-2 text-xs font-semibold ${tab === key ? 'border-accent bg-accent-soft text-accent' : 'border-border text-text-1'}`}
+                  className={`min-h-[48px] flex-none whitespace-nowrap border-b-[3px] px-4 text-sm font-bold transition ${tab === key ? 'border-accent text-text-0' : 'border-transparent text-text-2 hover:text-text-0'}`}
                 >
                   {label}
                 </button>
@@ -147,7 +151,7 @@ export function CommunityDetail() {
 
             {tab === 'posts' && canRead && <CommunityPolls communityId={community.id} canPost={membership?.status === 'active'} />}
             {tab === 'posts' && <PostsTab community={community} owner={owner} role={role} canRead={canRead} membership={membership} highlight={params.get('post')} />}
-            {tab === 'chat' && role && <ChatThread ownerEmail={owner} conversationId={`community:${community.id}`} groupTitle={community.name} />}
+            {tab === 'chat' && role && <div className="h-[calc(100dvh-15rem)] min-h-[440px] overflow-hidden rounded-3xl border border-border bg-surface"><ChatThread embedded ownerEmail={owner} conversationId={`community:${community.id}`} groupTitle={community.name} /></div>}
             {tab === 'members' && role && <MembersTab community={community} owner={owner} role={role} />}
             {tab === 'about' && <AboutTab community={community} />}
             {tab === 'manage' && isMod(role) && <CommunityManage community={community} owner={owner} role={role as CommunityRole} />}
@@ -257,6 +261,7 @@ function PostsTab({ community, owner, role, canRead, membership, highlight }: { 
   const muted = !!membership?.mutedUntil && new Date(membership.mutedUntil) > new Date()
   const canPost = role !== null && !muted && community.status === 'active'
   const { account } = useAccount()
+  const [open, setOpen] = useState(false)
 
   if (!canRead) {
     return (
@@ -274,6 +279,7 @@ function PostsTab({ community, owner, role, canRead, membership, highlight }: { 
     try {
       await createPost(community.id, owner, body, kind)
       setDraft('')
+      setOpen(false)
     } catch (e) {
       setError((e as Error).message)
     }
@@ -283,9 +289,15 @@ function PostsTab({ community, owner, role, canRead, membership, highlight }: { 
   return (
     <div className="flex flex-col gap-3">
       {muted && <p className="rounded-lg border border-warning bg-surface-sunken p-3 text-sm text-text-1">You're muted in this community until {new Date(membership!.mutedUntil!).toLocaleString()}.</p>}
-      {canPost && (
-        <div className="rounded-xl border border-border bg-surface p-3">
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={5000} aria-label="Start a discussion" placeholder="Start a discussion…" className="mb-2 w-full resize-none rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm outline-none focus-visible:border-accent" />
+      {canPost && !open && (
+        <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-3 rounded-3xl border border-border bg-surface p-3 text-start shadow-sm">
+          <UserAvatar ownerEmail={owner} name={name(owner)} size={40} />
+          <span className="flex-1 rounded-full border border-border px-4 py-2.5 text-sm text-text-2">Start a discussion</span>
+        </button>
+      )}
+      {canPost && open && (
+        <div className="rounded-3xl border border-border bg-surface p-3 shadow-sm">
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={5000} autoFocus aria-label="Start a discussion" placeholder="Start a discussion…" className="mb-2 w-full resize-none rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm outline-none focus-visible:border-accent" />
           <div className="flex items-center gap-2">
             {isMod(role) && (
               <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="Post type" className="min-h-[34px] rounded-lg border border-border-strong bg-surface px-2 text-xs">
@@ -294,7 +306,8 @@ function PostsTab({ community, owner, role, canRead, membership, highlight }: { 
               </select>
             )}
             <div className="flex-1" />
-            <button disabled={busy || !draft.trim()} onClick={submit} className="rounded-lg bg-accent-solid px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="button" onClick={() => setOpen(false)} className="px-3 text-sm font-semibold text-text-1">Cancel</button>
+            <button disabled={busy || !draft.trim()} onClick={submit} className="min-h-[40px] rounded-full bg-accent-solid px-6 text-sm font-bold text-white disabled:opacity-50">
               Post
             </button>
           </div>
@@ -327,9 +340,9 @@ function PostCard({ post, community, owner, role, viewerAccount, highlighted }: 
   }, [highlighted])
 
   return (
-    <article ref={ref} className={`rounded-xl border bg-surface p-4 ${highlighted ? 'border-accent ring-2 ring-accent/40' : 'border-border'} ${post.deletedAt ? 'opacity-60' : ''}`}>
+    <article ref={ref} className={`rounded-3xl border bg-surface p-4 shadow-sm sm:p-5 ${post.kind === 'announcement' ? 'border-s-[5px] border-s-accent' : ''} ${highlighted ? 'border-accent ring-2 ring-accent/40' : 'border-border'} ${post.deletedAt ? 'opacity-60' : ''}`}>
       <div className="mb-2 flex items-center gap-2">
-        <UserAvatar ownerEmail={post.authorEmail} name={name(post.authorEmail)} size={32} />
+        <UserAvatar ownerEmail={post.authorEmail} name={name(post.authorEmail)} size={44} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5 text-sm">
             {username ? (
@@ -343,7 +356,7 @@ function PostCard({ post, community, owner, role, viewerAccount, highlighted }: 
             {post.kind === 'announcement' && <span className="rounded-full bg-warning-soft px-1.5 py-0.5 text-[10px] font-semibold text-warning">Announcement</span>}
             {post.pinned && <span className="rounded-full border border-border px-1.5 py-0.5 text-[10px] text-text-2">Pinned</span>}
           </div>
-          <div className="text-[11px] text-text-2">{new Date(post.createdAt).toLocaleString()}</div>
+          <div className="text-xs text-text-2" title={new Date(post.createdAt).toLocaleString()}>{ago(post.createdAt)}{post.pinned ? ' · Pinned' : ''}</div>
         </div>
         {!post.deletedAt && (
           <div className="relative">
@@ -372,7 +385,7 @@ function PostCard({ post, community, owner, role, viewerAccount, highlighted }: 
           </div>
         )}
       </div>
-      {post.deletedAt ? <p className="text-sm italic text-text-2">Removed {isMod(role) ? '(visible to moderators)' : ''}</p> : <div className="mb-2 text-sm text-text-0"><RichText text={post.body} /></div>}
+      {post.deletedAt ? <p className="text-sm italic text-text-2">Removed {isMod(role) ? '(visible to moderators)' : ''}</p> : <div className="mb-3 mt-1 text-[15px] leading-relaxed text-text-0"><RichText text={post.body} /></div>}
       {reporting && (
         <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg bg-surface-sunken p-2 text-xs">
           <select value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Report reason" className="min-h-[32px] rounded-lg border border-border-strong bg-surface px-1.5">
