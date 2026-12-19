@@ -6,7 +6,7 @@ import { shouldShowGpa, type CvData } from '@/app/careerData'
  * nothing real to render for a section — never filled with placeholder text
  * dressed up as content. */
 function EmptyNote({ text }: { text: string }) {
-  return <p className="text-xs italic text-gray-400">{text}</p>
+  return <p className="text-xs italic text-gray-500">{text}</p>
 }
 
 /**

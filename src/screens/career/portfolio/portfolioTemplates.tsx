@@ -3,7 +3,7 @@ import type { PortfolioData } from '@/app/portfolioData'
 import type { OrganisationPortfolioConfigV1 } from '@/app/organisationPortfolioStore'
 
 function Empty({ text }: { text: string }) {
-  return <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-xs italic text-gray-400">{text}</div>
+  return <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-xs italic text-gray-500">{text}</div>
 }
 
 function Header({ pf, eyebrow, color }: { pf: PortfolioData; eyebrow: string; color: string }) {
@@ -24,7 +24,7 @@ function ItemGrid({ pf }: { pf: PortfolioData }) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {pf.items.map((item, i) => (
         <div key={i} className="rounded-xl border border-gray-200 bg-white p-4">
-          <div className="mb-2 flex h-28 items-center justify-center rounded-lg bg-[repeating-linear-gradient(45deg,#F1F5F9_0_10px,#EEF3FB_10px_20px)] font-mono text-[10px] text-gray-400">
+          <div className="mb-2 flex h-28 items-center justify-center rounded-lg bg-[repeating-linear-gradient(45deg,#F1F5F9_0_10px,#EEF3FB_10px_20px)] font-mono text-[10px] text-gray-500">
             {item.type}
           </div>
           <div className="mb-1 text-sm font-semibold text-gray-900">{item.title}</div>
@@ -150,7 +150,7 @@ function OrganisationShowcase({ pf, config }: { pf: PortfolioData; config?: Orga
         {enabled('contact') && <ShowcaseSection title="Contact" />}
       </div>
       {enabled('footer') && (
-        <div className="rounded-b-2xl border-t border-gray-100 p-4 text-center text-[10px] text-gray-400">{pf.name}</div>
+        <div className="rounded-b-2xl border-t border-gray-100 p-4 text-center text-[10px] text-gray-500">{pf.name}</div>
       )}
     </div>
   )
