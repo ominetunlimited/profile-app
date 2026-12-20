@@ -20,7 +20,7 @@ export function HowItWorks() {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[720px] px-4 py-14 sm:px-8">
+      <main id="main" className="mx-auto max-w-[720px] px-4 py-14 sm:px-8">
         <h1 className="mb-3 text-3xl font-bold tracking-tight text-text-0">How PROFILE works</h1>
         <p className="mb-10 text-text-1">Ten steps from creating an account to earning through a verified identity.</p>
         <ol className="flex flex-col gap-3">

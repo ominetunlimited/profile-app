@@ -52,7 +52,7 @@ export function HelpCentre() {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[880px] px-4 pb-16 pt-10 sm:px-7">
+      <main id="main" className="mx-auto max-w-[880px] px-4 pb-16 pt-10 sm:px-7">
         <h1 className="mb-3.5 text-center text-[26px] font-bold leading-tight tracking-tight text-text-0">How can we help?</h1>
         <input
           type="search"

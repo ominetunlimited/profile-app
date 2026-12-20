@@ -12,7 +12,7 @@ export function LegalDocumentPage({ path }: { path: string }) {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[760px] px-4 pb-16 pt-8 sm:px-7">
+      <main id="main" className="mx-auto max-w-[760px] px-4 pb-16 pt-8 sm:px-7">
         <nav aria-label="Legal documents" className="mb-6 flex flex-wrap gap-[7px]">
           {LEGAL_DOCS.map((d) => (
             <Link

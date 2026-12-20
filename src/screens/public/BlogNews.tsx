@@ -21,7 +21,7 @@ export function BlogNews() {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[880px] px-4 py-14 sm:px-8">
+      <main id="main" className="mx-auto max-w-[880px] px-4 py-14 sm:px-8">
         <h1 className="mb-6 text-3xl font-bold tracking-tight text-text-0">Blog & News</h1>
         <div className="mb-8 flex gap-2 border-b border-border">
           {FEEDS.map((f) => (

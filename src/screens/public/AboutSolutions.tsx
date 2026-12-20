@@ -33,6 +33,7 @@ export function AboutSolutions() {
     <div className="min-h-screen bg-bg">
       <PublicHeader />
 
+      <main id="main">
       <section id="about" className="mx-auto max-w-[900px] px-4 pb-8 pt-14 text-center sm:px-7">
         <div className="mb-2.5 font-mono text-[11px] font-medium tracking-[.1em] text-accent">ABOUT PROFILE</div>
         <h1 className="mb-3.5 text-[clamp(26px,3.6vw,38px)] font-bold leading-[1.15] tracking-tight text-text-0">A professional identity built on proof.</h1>
@@ -90,6 +91,7 @@ export function AboutSolutions() {
           </p>
         </div>
       </section>
+      </main>
       <PublicFooter />
     </div>
   )

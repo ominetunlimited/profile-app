@@ -14,7 +14,7 @@ export function SharedPassportPage() {
   }, [id])
 
   return (
-    <main className="mx-auto min-h-screen max-w-[640px] px-4 py-10 sm:px-6">
+    <main id="main" className="mx-auto min-h-screen max-w-[640px] px-4 py-10 sm:px-6">
       <div className="mb-6 flex items-center justify-between gap-3">
         <Link to="/" aria-label="PROFILE home"><ProfileLogo variant="horizontal" className="h-9 w-auto" /></Link>
         <Link to="/how-it-works" className="text-xs font-semibold text-accent">What is PROFILE?</Link>

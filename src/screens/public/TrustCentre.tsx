@@ -54,7 +54,7 @@ export function TrustCentre() {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[1080px] px-4 pb-16 sm:px-7">
+      <main id="main" className="mx-auto max-w-[1080px] px-4 pb-16 sm:px-7">
         <div className="pb-8 pt-11 text-center">
           <div className="mb-2.5 font-mono text-[11px] font-medium tracking-[.1em] text-trust">TRUST CENTRE</div>
           <h1 className="mb-3 text-[clamp(26px,3.6vw,38px)] font-bold leading-[1.15] tracking-tight text-text-0">Credibility should be earned, not assumed.</h1>

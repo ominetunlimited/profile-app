@@ -80,6 +80,8 @@ export function PublicHeader() {
   const close = () => setMenu(false)
 
   return (
+    <>
+    <a href="#main" className="skip-link">Skip to main content</a>
     <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur">
       <div className="mx-auto max-w-[1360px] md:hidden">
         <div className="flex items-center gap-3 px-4 py-2.5">
@@ -152,5 +154,6 @@ export function PublicHeader() {
       </div>
       {window.location.pathname !== '/' && <WayBar home="/" />}
     </header>
+    </>
   )
 }

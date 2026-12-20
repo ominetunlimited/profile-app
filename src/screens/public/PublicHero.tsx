@@ -74,6 +74,7 @@ export function PublicHero() {
     <div className="min-h-screen bg-bg">
       <PublicHeader />
 
+      <main id="main">
       <section className="relative overflow-hidden px-4 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
         <ProfileBackground className="absolute inset-0" />
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 22% 18%, var(--accent-soft), transparent 55%), radial-gradient(circle at 82% 8%, var(--trust-soft), transparent 50%)' }} />
@@ -241,6 +242,7 @@ export function PublicHero() {
           </div>
         </div>
       </section>
+      </main>
 
       <PublicFooter />
     </div>

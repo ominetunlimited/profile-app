@@ -60,7 +60,7 @@ export function ExploreProfile() {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[1040px] px-4 py-12 sm:px-8 sm:py-16">
+      <main id="main" className="mx-auto max-w-[1040px] px-4 py-12 sm:px-8 sm:py-16">
         <nav aria-label="Breadcrumb" className="mb-4 text-xs text-text-1">
           <Link to="/" className="font-semibold text-accent">Home</Link> <span aria-hidden>/</span> Explore PROFILE
         </nav>

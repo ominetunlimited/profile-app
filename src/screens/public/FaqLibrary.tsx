@@ -10,7 +10,7 @@ export function FaqLibrary() {
   return (
     <div className="min-h-screen bg-bg">
       <PublicHeader />
-      <main className="mx-auto max-w-[760px] px-4 py-14 sm:px-8">
+      <main id="main" className="mx-auto max-w-[760px] px-4 py-14 sm:px-8">
         <h1 className="mb-8 text-3xl font-bold tracking-tight text-text-0">Frequently asked questions</h1>
         <div className="flex flex-col gap-2">
           {FAQ_ITEMS.map((item, i) => {

@@ -37,7 +37,7 @@ export function AuthChrome({
         </div>
       </aside>
     <ProfileBackground variant="nodes" className="flex min-h-screen flex-col items-center px-4 py-10 lg:justify-center">
-      <div className="w-full" style={{ maxWidth }}>
+      <main id="main" className="w-full" style={{ maxWidth }}>
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center">
             <ProfileLogo variant="horizontal" className="h-14 w-auto" />
@@ -67,7 +67,7 @@ export function AuthChrome({
         >
           {children}
         </div>
-      </div>
+      </main>
     </ProfileBackground>
     </div>
   )
