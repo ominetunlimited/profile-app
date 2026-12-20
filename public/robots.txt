@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+Disallow: /home
+Disallow: /me
+Disallow: /settings
+Disallow: /security
+Disallow: /messages
+Disallow: /notifications
+Disallow: /org/
+Disallow: /institution/
+Disallow: /government/
+Disallow: /admin
+Disallow: /passport/
+Disallow: /direct-connect
+Disallow: /career/
+Disallow: /career-growth
+Disallow: /trust-passport
+Disallow: /references
+Disallow: /store
+
+Sitemap: https://www.myprofile.com/sitemap.xml

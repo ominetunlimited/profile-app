@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useMatches } from 'react-router-dom'
 import { CommandPalette } from '@/shared/ui/CommandPalette'
 import { AccountSwitcher } from '@/dev/AccountSwitcher'
 import type { ReactElement } from 'react'
@@ -630,7 +630,20 @@ function elementFor(route: RouteEntry): ReactElement {
  * which requires living inside the router tree — a pathless root layout
  * route is the standard way to mount a persistent overlay alongside every
  * matched page without duplicating it per-route. */
+/**
+ * Every screen gets its own document title, so browser tabs, history, bookmarks, search results and screen readers can
+ * tell pages apart (WCAG 2.4.2). The title comes from the route registry's screen name.
+ */
+function useDocumentTitle() {
+  const matches = useMatches()
+  const handle = [...matches].reverse().map((m) => m.handle as { title?: string } | undefined).find((h) => h?.title)
+  const isHome = matches[matches.length - 1]?.pathname === '/'
+  const title = isHome ? 'PROFILE: Where work becomes credibility' : handle?.title ? (handle.title.includes('PROFILE') ? handle.title : `${handle.title} · PROFILE`) : 'PROFILE'
+  useEffect(() => { document.title = title }, [title])
+}
+
 function RootLayout() {
+  useDocumentTitle()
   return (
     <>
       <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center"><ProfileLoader /></div>}>
@@ -654,6 +667,7 @@ const router = createBrowserRouter([
     children: [
       ...routeRegistry.map((route) => ({
         path: route.path,
+        handle: { title: route.screen },
         element: elementFor(route),
         // §34.1 Resilience — a render-time throw on this route replaces only
         // this route's content, not the whole app (CommandPalette/
