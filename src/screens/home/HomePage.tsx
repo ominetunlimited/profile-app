@@ -136,9 +136,9 @@ export function HomePage() {
                   </Link>
                   <button
                     type="button"
-                    aria-label={`Dismiss: ${a.title}`}
+                    aria-label={`Later: ${a.title}`}
                     onClick={() => void recordFeedback(owner, a.key, a.kind, 'dismissed')}
-                    className="absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[10.5px] font-medium text-white/60 hover:bg-white/10 hover:text-white"
+                    className="absolute right-1 top-1 inline-flex min-h-[28px] min-w-[44px] items-center justify-center rounded-md px-2 text-[11px] font-medium text-white/70 hover:bg-white/10 hover:text-white"
                   >
                     Later
                   </button>

@@ -146,6 +146,7 @@ export function CredentialSchemaBuilder() {
                       className="min-h-[36px] flex-1 rounded border border-border-strong bg-surface px-2 text-sm"
                     />
                     <select
+                      aria-label={`Type for field ${field.label || i + 1}`}
                       disabled={!canEdit}
                       value={field.type}
                       onChange={(e) => updateField(i, { type: e.target.value as SchemaFieldRecord['type'] })}
@@ -221,6 +222,7 @@ export function CredentialSchemaBuilder() {
                         className="min-h-[36px] min-w-[140px] flex-1 rounded border border-border-strong bg-surface px-2 text-[12.5px] font-semibold text-text-0"
                       />
                       <select
+                        aria-label={`Type for field ${f.label || 'selected field'}`}
                         value={f.type}
                         onChange={(e) => patchActiveField({ type: e.target.value as SchemaFieldRecord['type'] })}
                         className="min-h-[36px] rounded-full bg-surface-sunken px-2.5 font-mono text-[11px] text-text-1"

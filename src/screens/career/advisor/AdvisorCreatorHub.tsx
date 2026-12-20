@@ -96,10 +96,12 @@ export function AdvisorCreatorHub() {
         <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-text-2">Career Engine</div>
         <h1 className="mb-6 text-2xl font-bold tracking-tight text-text-0">PROFILE Advisor &amp; Creator Hub</h1>
 
-        <div role="tablist" className="mb-6 flex gap-5 border-b border-border">
+        <div role="tablist" aria-label="Advisor and Creator Hub" className="mb-6 flex gap-5 border-b border-border">
           {TABS.map((t) => (
             <button
               key={t}
+              role="tab"
+              aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={`-mb-px border-b-2 pb-3 text-sm font-semibold capitalize ${tab === t ? 'border-accent text-text-0' : 'border-transparent text-text-1'}`}
             >

@@ -84,7 +84,7 @@ export function AboutSolutions() {
           </div>
           <p className="mt-[18px] text-center text-xs text-text-1">
             Organisation, institution and government workspaces are provisioned separately — see{' '}
-            <Link to="/auth?mode=signup" className="text-accent">
+            <Link to="/auth?mode=signup" className="text-accent underline underline-offset-2">
               Open Your PROFILE
             </Link>
             .

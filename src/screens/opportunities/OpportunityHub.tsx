@@ -128,7 +128,7 @@ export function OpportunityHub({ pinnedCluster, title }: { pinnedCluster?: Caree
               />
             </div>
 
-            <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <div role="group" aria-label="Filters" tabIndex={0} className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
               {CAREER_CLUSTERS.map((c) => (
                 <button
                   key={c}
