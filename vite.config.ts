@@ -18,9 +18,15 @@ export default defineConfig({
     // size still iterating on route registration itself.
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          'framer-motion': ['framer-motion'],
+        // Vendor libraries are split by package so they cache independently across deploys: they change far less
+        // often than app code. Screens are already split per route with React.lazy (§29.1).
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('framer-motion')) return 'framer-motion'
+          if (id.includes('@supabase')) return 'supabase'
+          if (id.includes('@hugeicons')) return 'icons'
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|@remix-run|scheduler)\//.test(id)) return 'react'
+          return undefined
         },
       },
     },
