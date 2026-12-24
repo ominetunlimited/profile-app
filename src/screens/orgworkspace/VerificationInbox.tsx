@@ -101,9 +101,10 @@ export function VerificationInbox() {
 
   if (!org) {
     return (
-      <div className="mx-auto max-w-lg p-10 text-center text-sm text-text-1">
+      <main id="main" className="mx-auto max-w-lg p-10 text-center text-sm text-text-1">
+        <h1 className="sr-only">Verification inbox</h1>
         The verification inbox is for organisations and their staff. <Link to="/workspaces" className="font-semibold text-accent">See your workspaces</Link>
-      </div>
+      </main>
     )
   }
 

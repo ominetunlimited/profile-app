@@ -34,7 +34,7 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
+    <main id="main" className="flex min-h-screen items-center justify-center bg-bg px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border-strong bg-surface p-7 shadow-2xl">
         <ProfileLogo variant="horizontal" className="mb-6 h-7 w-auto" />
         <h1 className="mb-1 text-lg font-bold text-text-0">Admin Centre</h1>
@@ -58,6 +58,6 @@ export function AdminLoginPage() {
           {submitting ? 'Signing in…' : 'Sign in'}
         </Button>
       </div>
-    </div>
+    </main>
   )
 }

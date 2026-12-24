@@ -79,6 +79,7 @@ export function CommunityDetail() {
     return (
       <AppShell>
         <div className="p-10 text-center text-sm text-text-1">
+          <h1 className="sr-only">Community</h1>
           {communitiesLoaded() ? 'No community found at this address — it may be private, invite-only, or removed.' : 'Loading…'}
           <div className="mt-3">
             <Link to="/communities" className="font-semibold text-accent">

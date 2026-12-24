@@ -373,7 +373,7 @@ export function Composer({ owner, onClose, onPosted }: { owner: string; onClose:
           <input type="checkbox" checked={cvPortfolioInclude} onChange={(e) => setCvPortfolioInclude(e.target.checked)} /> Include in CV / Portfolio
         </label>
         <span className="ml-auto">
-          <SelectInput value={visibility} onChange={(e) => setVisibility(e.target.value as typeof visibility)}>
+          <SelectInput aria-label="Who can see this" value={visibility} onChange={(e) => setVisibility(e.target.value as typeof visibility)}>
             <option value="public">Public</option>
             <option value="connections_only">Connections only</option>
             <option value="private">Private</option>
