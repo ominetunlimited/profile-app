@@ -65,7 +65,7 @@ export function TrustProfileCard({ o }: { o: Overview }) {
   return (
     <div id="trust" className="scroll-mt-20 rounded-2xl border border-border bg-surface p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-heading text-sm font-extrabold text-text-0">Trust Profile</h3>
+        <h2 className="font-heading text-sm font-extrabold text-text-0">Trust Profile</h2>
         <Link to="/trust-passport" className="text-xs font-semibold text-accent">View Report</Link>
       </div>
       <div className="flex items-center gap-4">
@@ -98,7 +98,7 @@ export function VerificationCard({ o }: { o: Overview }) {
   return (
     <div id="verification" className="scroll-mt-20 rounded-2xl border border-border bg-surface p-5">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-heading text-sm font-extrabold text-text-0">Verification Status</h3>
+        <h2 className="font-heading text-sm font-extrabold text-text-0">Verification Status</h2>
         <span className="rounded-full bg-surface-secondary px-2 py-0.5 text-[11px] font-semibold text-accent">{verifiedCount} of {verifications.length}</span>
       </div>
       {verifications.length === 0 ? (
@@ -133,7 +133,7 @@ export function TopMatchesCard({ o }: { o: Overview }) {
   return (
     <div id="matches" className="scroll-mt-20 rounded-2xl border border-border bg-surface p-5">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-heading text-sm font-extrabold text-text-0">Top Matches</h3>
+        <h2 className="font-heading text-sm font-extrabold text-text-0">Top Matches</h2>
         <Link to="/opportunities" className="flex items-center gap-0.5 text-xs font-semibold text-accent">View all <IconChevronRight size={12} /></Link>
       </div>
       {matchedTop.length === 0 ? (
