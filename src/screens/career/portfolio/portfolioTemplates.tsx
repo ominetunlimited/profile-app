@@ -23,7 +23,7 @@ function ItemGrid({ pf }: { pf: PortfolioData }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {pf.items.map((item, i) => (
-        <div key={i} className="rounded-xl border border-gray-200 bg-white p-4">
+        <div key={i} className="rounded-xl border border-gray-200 profile-paper bg-white p-4">
           <div className="mb-2 flex h-28 items-center justify-center rounded-lg bg-[repeating-linear-gradient(45deg,#F1F5F9_0_10px,#EEF3FB_10px_20px)] font-mono text-[10px] text-gray-500">
             {item.type}
           </div>
@@ -38,7 +38,7 @@ function ItemGrid({ pf }: { pf: PortfolioData }) {
 /** Visual / creative — gallery of recorded work with photo placeholders. */
 function VisualGallery({ pf }: { pf: PortfolioData }) {
   return (
-    <div className="mx-auto w-full max-w-[880px] rounded-2xl bg-white p-8 shadow-lg">
+    <div className="mx-auto w-full max-w-[880px] rounded-2xl profile-paper bg-white p-8 shadow-lg">
       <Header pf={pf} eyebrow="VISUAL PORTFOLIO" color="#0057D9" />
       <p className="mb-6 text-sm text-gray-600">Every item below ties to a recorded, evidence-linked activity.</p>
       <ItemGrid pf={pf} />
@@ -49,7 +49,7 @@ function VisualGallery({ pf }: { pf: PortfolioData }) {
 /** Technical — metrics-forward layout for engineers, architects. */
 function TechnicalPortfolio({ pf }: { pf: PortfolioData }) {
   return (
-    <div className="mx-auto w-full max-w-[880px] rounded-2xl bg-white shadow-lg">
+    <div className="mx-auto w-full max-w-[880px] rounded-2xl profile-paper bg-white shadow-lg">
       <div className="rounded-t-2xl bg-gray-50 p-8">
         <Header pf={pf} eyebrow="TECHNICAL PORTFOLIO" color="#0E7490" />
       </div>
@@ -64,7 +64,7 @@ function TechnicalPortfolio({ pf }: { pf: PortfolioData }) {
 /** Writing / research — long-form list, for writers, researchers. */
 function WritingPortfolio({ pf }: { pf: PortfolioData }) {
   return (
-    <div className="mx-auto w-full max-w-[880px] rounded-2xl bg-white p-8 shadow-lg">
+    <div className="mx-auto w-full max-w-[880px] rounded-2xl profile-paper bg-white p-8 shadow-lg">
       <Header pf={pf} eyebrow="WRITING & RESEARCH" color="#8A6200" />
       <div className="mt-5">
         {pf.items.length === 0 ? (
@@ -85,7 +85,7 @@ function WritingPortfolio({ pf }: { pf: PortfolioData }) {
 /** Freelance / consulting — hero band + services + testimonials placeholder. */
 function ConsultingPortfolio({ pf }: { pf: PortfolioData }) {
   return (
-    <div className="mx-auto w-full max-w-[880px] overflow-hidden rounded-2xl bg-white shadow-lg">
+    <div className="mx-auto w-full max-w-[880px] overflow-hidden rounded-2xl profile-paper bg-white shadow-lg">
       <div className="bg-gradient-to-r from-accent to-trust p-8 text-white">
         <div className="mb-2 font-mono text-[10px] font-semibold tracking-widest opacity-85">FREELANCE &amp; CONSULTING</div>
         <h2 className="mb-2 text-2xl font-bold">{pf.name}</h2>
@@ -104,7 +104,7 @@ function ConsultingPortfolio({ pf }: { pf: PortfolioData }) {
 /** Academic — publications and applied projects. */
 function AcademicPortfolio({ pf }: { pf: PortfolioData }) {
   return (
-    <div className="mx-auto w-full max-w-[880px] rounded-2xl bg-white shadow-lg">
+    <div className="mx-auto w-full max-w-[880px] rounded-2xl profile-paper bg-white shadow-lg">
       <div className="border-b border-gray-200 p-8">
         <Header pf={pf} eyebrow="ACADEMIC PORTFOLIO" color="#5B6B80" />
       </div>
@@ -128,7 +128,7 @@ function OrganisationShowcase({ pf, config }: { pf: PortfolioData; config?: Orga
   const enabled = (s: keyof OrganisationPortfolioConfigV1['enabledSections']) => config?.enabledSections[s] ?? true
 
   return (
-    <div className="mx-auto w-full max-w-[880px] rounded-2xl bg-white shadow-lg">
+    <div className="mx-auto w-full max-w-[880px] rounded-2xl profile-paper bg-white shadow-lg">
       {enabled('header') && (
         <div className="rounded-t-2xl bg-gray-900 p-8 text-white">
           <div className="mb-2 font-mono text-[10px] font-semibold tracking-widest text-gray-300">ORGANISATION SHOWCASE</div>

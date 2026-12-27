@@ -130,7 +130,7 @@ export function OnboardingPage() {
   return (
     <ProfileBackground variant="mixed" className="min-h-screen bg-bg px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-[1180px]">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3.5">
+        <header className="mb-4 flex flex-wrap items-end justify-between gap-3.5">
           <div>
             <div className="mb-2.5 font-mono text-[11px] uppercase tracking-widest text-text-2">Setting up your PROFILE</div>
             <h1 className="text-[clamp(24px,3.4vw,34px)] font-bold leading-[1.1] tracking-tight text-text-0">Onboarding — the first five minutes</h1>
@@ -139,9 +139,9 @@ export function OnboardingPage() {
               and the flow can be left at any point without losing work.
             </p>
           </div>
-        </div>
+        </header>
 
-        <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+        <main className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface-sunken px-4 py-3">
             <ProfileLogo variant="symbol" className="h-[26px] w-auto flex-none" />
             <span className="min-w-[120px] flex-1 text-xs text-text-1">Setting up your PROFILE · step {step + 1} of 5</span>
@@ -189,7 +189,7 @@ export function OnboardingPage() {
               </div>
             </nav>
 
-            <main className="min-w-0 flex-1 basis-[460px] p-[clamp(18px,2.6vw,28px)]">
+            <div className="min-w-0 flex-1 basis-[460px] p-[clamp(18px,2.6vw,28px)]">
               {step === 0 && (
                 <div className="max-w-[640px]">
                   <div className="mb-2.5 font-mono text-[10px] uppercase tracking-wide text-accent">Step 1 of 5 · about 40 seconds</div>
@@ -530,7 +530,7 @@ export function OnboardingPage() {
                   </div>
                 </div>
               )}
-            </main>
+            </div>
 
             <aside className="flex min-w-[250px] flex-1 basis-[264px] flex-col gap-3.5 border-l border-border bg-surface-sunken p-4">
               <div className="font-mono text-[10px] uppercase tracking-wide text-text-2">Your profile so far</div>
@@ -596,7 +596,7 @@ export function OnboardingPage() {
               </div>
             </aside>
           </div>
-        </section>
+        </main>
       </div>
 
       {exitOpen && (

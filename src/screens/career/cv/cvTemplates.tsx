@@ -5,8 +5,8 @@ import { shouldShowGpa, type CvData } from '@/app/careerData'
 /** Shared "no content yet" strip shown inside a template when there's
  * nothing real to render for a section — never filled with placeholder text
  * dressed up as content. */
-function EmptyNote({ text }: { text: string }) {
-  return <p className="text-xs italic text-gray-500">{text}</p>
+function EmptyNote({ text, onDark = false }: { text: string; onDark?: boolean }) {
+  return <p className={`text-xs italic ${onDark ? 'text-gray-300' : 'text-gray-600'}`}>{text}</p>
 }
 
 /**
@@ -198,7 +198,7 @@ function ExperienceBlock({ cv, accent = '#111827' }: { cv: CvData; accent?: stri
 /** 1. Classic ATS — single column */
 function ClassicATS({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] bg-white p-11 text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] profile-paper bg-white p-11 text-gray-900 shadow-lg">
       <div className="mb-4 border-b-2 border-gray-900 pb-3 text-center">
         <div className="text-xl font-bold tracking-wide">{cv.name}</div>
         <div className="mt-1 text-sm text-gray-600">{cv.role}</div>
@@ -221,7 +221,7 @@ function ClassicATS({ cv }: { cv: CvData }) {
 /** 2. Modern sidebar — dark rail */
 function ModernSidebar({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto flex w-full max-w-[780px] overflow-hidden bg-white text-gray-900 shadow-lg">
+    <div className="mx-auto flex w-full max-w-[780px] overflow-hidden profile-paper bg-white text-gray-900 shadow-lg">
       <div className="w-[220px] flex-none bg-[#0F1F35] p-8 text-white">
         <UserAvatar ownerEmail={cv.email} name={cv.name} size={56} className="mb-4" />
         <div className="text-base font-bold">{cv.name}</div>
@@ -234,7 +234,7 @@ function ModernSidebar({ cv }: { cv: CvData }) {
         </div>
         <div className="mb-2 text-[10px] font-bold tracking-widest text-[#9FB3CC]">SKILLS</div>
         <div className="flex flex-wrap gap-1.5">
-          {cv.skills.length ? cv.skills.map((s) => <span key={s} className="rounded-full bg-white/10 px-2 py-1 text-[10px]">{s}</span>) : <EmptyNote text="None yet." />}
+          {cv.skills.length ? cv.skills.map((s) => <span key={s} className="rounded-full bg-white/10 px-2 py-1 text-[10px]">{s}</span>) : <EmptyNote text="None yet." onDark />}
         </div>
       </div>
       <div className="min-w-0 flex-1 p-9">
@@ -253,7 +253,7 @@ function ModernSidebar({ cv }: { cv: CvData }) {
 /** 3. Header band — accent gradient */
 function GradientHeader({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] overflow-hidden bg-white text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] overflow-hidden profile-paper bg-white text-gray-900 shadow-lg">
       <div className="bg-gradient-to-r from-accent to-trust p-9 text-white">
         <div className="text-2xl font-bold">{cv.name}</div>
         <div className="mt-1 text-sm opacity-90">{cv.role}</div>
@@ -276,7 +276,7 @@ function GradientHeader({ cv }: { cv: CvData }) {
 /** 4. Career timeline */
 function CareerTimeline({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] bg-white p-11 text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] profile-paper bg-white p-11 text-gray-900 shadow-lg">
       <div className="mb-5">
         <div className="text-xl font-bold">{cv.name}</div>
         <div className="mt-1 text-sm text-gray-600">
@@ -309,7 +309,7 @@ function CareerTimeline({ cv }: { cv: CvData }) {
 /** 5. Compact executive — one page */
 function CompactExecutive({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] bg-white p-8 text-[11px] text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] profile-paper bg-white p-8 text-[11px] text-gray-900 shadow-lg">
       <div className="mb-3 flex items-baseline justify-between border-b-[1.5px] border-gray-900 pb-2">
         <div className="text-lg font-bold">{cv.name}</div>
         <div className="text-[10.5px] text-gray-500">{cv.email}</div>
@@ -329,7 +329,7 @@ function CompactExecutive({ cv }: { cv: CvData }) {
 /** 6. Two-column balanced */
 function TwoColumnBalanced({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto flex w-full max-w-[780px] gap-7 bg-white p-9 text-gray-900 shadow-lg">
+    <div className="mx-auto flex w-full max-w-[780px] gap-7 profile-paper bg-white p-9 text-gray-900 shadow-lg">
       <div className="min-w-0 flex-[2]">
         <div className="text-xl font-bold">{cv.name}</div>
         <div className="mb-4 text-sm text-gray-600">{cv.role}</div>
@@ -354,7 +354,7 @@ function TwoColumnBalanced({ cv }: { cv: CvData }) {
 /** 7. Technical / engineering — metrics table */
 function TechnicalMetrics({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] bg-white p-9 text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] profile-paper bg-white p-9 text-gray-900 shadow-lg">
       <div className="mb-3">
         <div className="text-xl font-bold">{cv.name}</div>
         <div className="text-sm text-gray-600">
@@ -375,7 +375,7 @@ function TechnicalMetrics({ cv }: { cv: CvData }) {
 /** 8. Creative accent bar */
 function CreativeAccentBar({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] bg-white p-9 text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] profile-paper bg-white p-9 text-gray-900 shadow-lg">
       <div className="mb-5 flex items-center gap-4">
         <div className="h-11 w-3 flex-none bg-coral" />
         <div>
@@ -398,7 +398,7 @@ function CreativeAccentBar({ cv }: { cv: CvData }) {
 /** 9. Skills-first — functional */
 function SkillsFirstFunctional({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] bg-white p-9 text-center text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] profile-paper bg-white p-9 text-center text-gray-900 shadow-lg">
       <div className="mb-5">
         <div className="text-xl font-bold">{cv.name}</div>
         <div className="text-sm text-gray-600">
@@ -421,7 +421,7 @@ function SkillsFirstFunctional({ cv }: { cv: CvData }) {
 /** 10. Photo card — modern */
 function PhotoCardModern({ cv }: { cv: CvData }) {
   return (
-    <div className="mx-auto w-full max-w-[780px] overflow-hidden bg-white text-gray-900 shadow-lg">
+    <div className="mx-auto w-full max-w-[780px] overflow-hidden profile-paper bg-white text-gray-900 shadow-lg">
       <div className="flex items-center gap-4 bg-gray-100 px-9 py-7">
         <UserAvatar ownerEmail={cv.email} name={cv.name} size={64} className="mb-0" />
         <div>

@@ -36,6 +36,7 @@ export function MessagingCommunities({ initialTab }: { initialTab?: (typeof TABS
   return (
     <AppShell>
       <div className={`mx-auto px-4 pb-16 pt-7 sm:px-8 ${tab === 'messages' ? 'max-w-[1400px]' : 'max-w-[1024px]'}`}>
+        <h1 className="sr-only">{tab === 'messages' ? 'Messages' : 'Communities'}</h1>
         <div role="tablist" className="mb-5 mt-4 flex gap-5 border-b border-border">
           {TABS.map((t) => (
             <button

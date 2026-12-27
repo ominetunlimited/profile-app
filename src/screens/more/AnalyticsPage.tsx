@@ -28,7 +28,7 @@ export function AnalyticsPage() {
     return (
       <AppShell>
         <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-text-1">
-          Analytics for your organisation type lives in its own workspace — see Institution or Government Analytics.
+          <h1 className="font-sans font-normal">Analytics for your organisation type lives in its own workspace — see Institution or Government Analytics.</h1>
         </div>
       </AppShell>
     )
@@ -36,7 +36,7 @@ export function AnalyticsPage() {
   if (!account || account.accountType !== 'individual') {
     return (
       <AppShell>
-        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-text-1">Sign in to view Analytics.</div>
+        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-text-1"><h1 className="font-sans font-normal">Sign in to view Analytics.</h1></div>
       </AppShell>
     )
   }

@@ -16,7 +16,7 @@ export function CareerGrowthPage() {
   if (!account || account.accountType !== 'individual') {
     return (
       <AppShell>
-        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-text-1">Career Growth is available to individual accounts.</div>
+        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-text-1"><h1 className="font-sans font-normal">Career Growth is available to individual accounts.</h1></div>
       </AppShell>
     )
   }

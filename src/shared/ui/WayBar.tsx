@@ -39,7 +39,7 @@ export function WayBar({ home = '/home' }: { home?: string }) {
         onClick={() => (at > 0 ? navigate(-1) : navigate(LINKABLE.has(parent) ? parent : home))}>{icon('chevronleft')}</button>
       <Link to={home} className={button} aria-label="Home" title="Home">{icon('home')}</Link>
       <button type="button" className={button} aria-label="Next" title="Next" disabled={at >= furthest} onClick={() => navigate(1)}>{icon('chevronright')}</button>
-      <ol className="ms-1 flex min-w-0 items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[13px] text-text-2">
+      <ol tabIndex={0} aria-label="Breadcrumb" className="ms-1 flex min-w-0 items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[13px] text-text-2">
         {parts.filter((p) => `/${p}` !== home).map((part, i, list) => {
           const to = `/${parts.slice(0, parts.indexOf(part) + 1).join('/')}`
           const last = i === list.length - 1

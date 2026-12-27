@@ -64,7 +64,7 @@
      premium/distinguished = Gold derivation. Both clear 4.5:1. */
   --trust: #0e7490;
   --success: #137a3a; /* was #15803d: 4.39:1 on its tint; now AA */
-  --gold: #946b00;
+  --gold: #855f00;
   --trust-soft: color-mix(in srgb, var(--profile-green) 14%, transparent);
   --success-soft: color-mix(in srgb, var(--profile-green) 15%, transparent);
   --gold-soft: color-mix(in srgb, var(--profile-gold) 18%, transparent);
@@ -144,6 +144,29 @@
   --focus: var(--accent);
 
   --profile-geometric: var(--profile-powder);
+}
+
+/* CV and portfolio pages are white paper in every theme, so anything on them
+   reads the light tokens. Without this, dark mode puts pale text on white. */
+.profile-paper {
+  --surface: #ffffff;
+  --surface-sunken: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-0: #1e293b;
+  --text-1: #475569;
+  --text-2: #5f6f85;
+  --accent: #115ec8;
+  --accent-soft: color-mix(in srgb, var(--profile-bright-blue) 12%, transparent);
+  --trust: #0e7490;
+  --success: #137a3a;
+  --gold: #855f00;
+  --warning: #9f4707;
+  --danger: #c01f1f;
+  --coral: #c2410c;
+}
+:where(.profile-paper) {
+  color: #1e293b;
 }
 
 * {

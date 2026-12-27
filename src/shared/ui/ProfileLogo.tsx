@@ -35,7 +35,7 @@ export function ProfileLogo({
   return (
     <>
       <img src={set.light} alt={alt} className={`${className} profile-logo-for-light`} />
-      <img src={set.dark} alt="" aria-hidden="true" className={`${className} profile-logo-for-dark`} />
+      <img src={set.dark} alt={alt} className={`${className} profile-logo-for-dark`} />
     </>
   )
 }

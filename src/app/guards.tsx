@@ -6,9 +6,11 @@ import type { OrgHubProfile } from './accountTypes'
 
 function Denied({ reason }: { reason: string }) {
   return (
-    <div role="alert" className="p-8 text-center text-text-1">
-      <p className="font-mono text-sm">Access denied: {reason}</p>
-    </div>
+    <main className="p-8 text-center text-text-1">
+      <div role="alert">
+        <h1 className="font-mono text-sm font-normal">Access denied: {reason}</h1>
+      </div>
+    </main>
   )
 }
 
