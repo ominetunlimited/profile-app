@@ -17,10 +17,14 @@ create or replace function public.is_active_member(cid uuid) returns boolean lan
   select exists (select 1 from community_members where community_id = cid and member_email = current_account_email() and status = 'active') $$;
 alter table public.community_polls enable row level security;
 alter table public.community_poll_votes enable row level security;
+drop policy if exists polls_insert on public.community_polls;
 create policy polls_insert on public.community_polls for insert with check (author_email = public.current_account_email() and public.is_active_member(community_id));
+drop policy if exists polls_select on public.community_polls;
 create policy polls_select on public.community_polls for select using (public.can_read_community(community_id));
+drop policy if exists polls_delete on public.community_polls;
 create policy polls_delete on public.community_polls for delete using (author_email = public.current_account_email() or public.is_community_mod(community_id));
 -- Votes stay secret: people see their own row, and totals only through poll_feed().
+drop policy if exists votes_own on public.community_poll_votes;
 create policy votes_own on public.community_poll_votes for all using (voter_email = public.current_account_email())
   with check (voter_email = public.current_account_email() and exists (
     select 1 from public.community_polls p where p.id = poll_id and public.is_active_member(p.community_id) and choice < cardinality(p.options)));
@@ -52,7 +56,8 @@ alter table public.interview_members enable row level security;
 alter table public.interview_messages enable row level security;
 
 create or replace function public.account_name(e text) returns text language sql stable security definer set search_path = public as $$
-  select coalesce(nullif(preferred_display_name, ''), legal_name) from accounts where email = e $$;
+  -- Migration 0025 dropped preferred_display_name: a legal name is always what is shown. Do not read the dropped column.
+  select legal_name from accounts where email = e $$;
 revoke execute on function public.account_name(text) from public, anon, authenticated;
 create or replace function public.interview_contacts() returns table (email text, name text)
 language sql stable security definer set search_path = public as $$
