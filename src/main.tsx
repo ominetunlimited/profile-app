@@ -1,18 +1,28 @@
 import '@/shared/ui/ominet/icon-tokens.css'
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { App } from './App'
+import { preloadRoute } from './app/router'
 import '@fontsource-variable/inter/wght.css'
 import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import './app/theme'
 import './index.css'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Public pages arrive already rendered. Load their code first, then adopt that HTML instead of redrawing it.
+// The inline script in those pages empties #root for anyone whose view differs (signed in, another language).
+preloadRoute(window.location.pathname)
+  .catch(() => {}) // a failed chunk is handled by the lazy route itself
+  .finally(() => {
+    const root = document.getElementById('root')!
+    const app = (
+      <StrictMode>
+        <App />
+      </StrictMode>
+    )
+    if (root.hasChildNodes()) hydrateRoot(root, app)
+    else createRoot(root).render(app)
+  })
 
 // Fade the boot splash out once the app has painted, after a short minimum so it never flashes.
 const splash = document.getElementById('boot-splash')

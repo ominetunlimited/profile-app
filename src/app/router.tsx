@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useMatches } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useMatches, type RouteObject } from 'react-router-dom'
 import { CommandPalette } from '@/shared/ui/CommandPalette'
 import { AccountSwitcher } from '@/dev/AccountSwitcher'
 import type { ReactElement } from 'react'
 import { routeRegistry, type RouteEntry } from './routeRegistry'
+import { preloadableLazy } from './preloadableLazy'
 import { RequireAuthenticated, RequireIndividual, RequireOrganisation, RequireOwner, RequireStaff } from './guards'
 import { FeatureShell } from '@/screens/shared/FeatureShell'
 import { CVTemplatesRoute } from '@/screens/career/cv/CVTemplatesRoute'
@@ -15,14 +16,14 @@ import { RequireInternalAccessGate } from './internalAccessGate'
 import { ProfileLoader } from '@/shared/ui/profile/ProfileLoader'
 
 const PortfolioTemplatesRoute = lazy(() => import('@/screens/career/portfolio/PortfolioTemplatesRoute').then((m) => ({ default: m.PortfolioTemplatesRoute })))
-const AboutSolutions = lazy(() => import('@/screens/public/AboutSolutions').then((m) => ({ default: m.AboutSolutions })))
-const HowItWorks = lazy(() => import('@/screens/public/HowItWorks').then((m) => ({ default: m.HowItWorks })))
-const ExploreProfile = lazy(() => import('@/screens/public/ExploreProfile').then((m) => ({ default: m.ExploreProfile })))
-const BlogNews = lazy(() => import('@/screens/public/BlogNews').then((m) => ({ default: m.BlogNews })))
-const TrustCentre = lazy(() => import('@/screens/public/TrustCentre').then((m) => ({ default: m.TrustCentre })))
-const HelpCentre = lazy(() => import('@/screens/public/HelpCentre').then((m) => ({ default: m.HelpCentre })))
-const FaqLibrary = lazy(() => import('@/screens/public/FaqLibrary').then((m) => ({ default: m.FaqLibrary })))
-const LegalDocumentPage = lazy(() => import('@/screens/public/legal/LegalDocumentPage').then((m) => ({ default: m.LegalDocumentPage })))
+const AboutSolutions = preloadableLazy(() => import('@/screens/public/AboutSolutions').then((m) => m.AboutSolutions))
+const HowItWorks = preloadableLazy(() => import('@/screens/public/HowItWorks').then((m) => m.HowItWorks))
+const ExploreProfile = preloadableLazy(() => import('@/screens/public/ExploreProfile').then((m) => m.ExploreProfile))
+const BlogNews = preloadableLazy(() => import('@/screens/public/BlogNews').then((m) => m.BlogNews))
+const TrustCentre = preloadableLazy(() => import('@/screens/public/TrustCentre').then((m) => m.TrustCentre))
+const HelpCentre = preloadableLazy(() => import('@/screens/public/HelpCentre').then((m) => m.HelpCentre))
+const FaqLibrary = preloadableLazy(() => import('@/screens/public/FaqLibrary').then((m) => m.FaqLibrary))
+const LegalDocumentPage = preloadableLazy(() => import('@/screens/public/legal/LegalDocumentPage').then((m) => m.LegalDocumentPage))
 const ResetPasswordCallback = lazy(() => import('@/screens/auth/AccountRecoveryFlow').then((m) => ({ default: m.ResetPasswordCallback })))
 const OnboardingPage = lazy(() => import('@/screens/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })))
 const HomePage = lazy(() => import('@/screens/home/HomePage').then((m) => ({ default: m.HomePage })))
@@ -634,11 +635,16 @@ function elementFor(route: RouteEntry): ReactElement {
  * Every screen gets its own document title, so browser tabs, history, bookmarks, search results and screen readers can
  * tell pages apart (WCAG 2.4.2). The title comes from the route registry's screen name.
  */
+export function documentTitle(pathname: string, screen?: string): string {
+  if (pathname === '/') return 'PROFILE: Where work becomes credibility'
+  if (!screen) return 'PROFILE'
+  return screen.includes('PROFILE') ? screen : `${screen} · PROFILE`
+}
+
 function useDocumentTitle() {
   const matches = useMatches()
   const handle = [...matches].reverse().map((m) => m.handle as { title?: string } | undefined).find((h) => h?.title)
-  const isHome = matches[matches.length - 1]?.pathname === '/'
-  const title = isHome ? 'PROFILE: Where work becomes credibility' : handle?.title ? (handle.title.includes('PROFILE') ? handle.title : `${handle.title} · PROFILE`) : 'PROFILE'
+  const title = documentTitle(matches[matches.length - 1]?.pathname ?? '', handle?.title)
   useEffect(() => { document.title = title }, [title])
 }
 
@@ -661,7 +667,7 @@ function RootLayout() {
   )
 }
 
-const router = createBrowserRouter([
+export const routeObjects: RouteObject[] = [
   {
     element: <RootLayout />,
     children: [
@@ -680,8 +686,26 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFoundShell /> },
     ],
   },
-])
+]
 
-export function AppRouter() {
-  return <RouterProvider router={router} />
+/** Loads the code for a public page before the first render, so pre-rendered HTML is never replaced by a spinner. */
+export async function preloadRoute(pathname: string): Promise<void> {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (LEGAL_PATHS.has(path)) return LegalDocumentPage.preload()
+  await ({
+    '/about': AboutSolutions,
+    '/how-it-works': HowItWorks,
+    '/explore': ExploreProfile,
+    '/blog': BlogNews,
+    '/trust': TrustCentre,
+    '/help': HelpCentre,
+    '/help/faq': FaqLibrary,
+  } as Record<string, { preload: () => Promise<void> }>)[path]?.preload()
+}
+
+let browserRouter: ReturnType<typeof createBrowserRouter> | null = null
+
+/** The build-time renderer passes its own in-memory router; the browser one is created on first use. */
+export function AppRouter({ router }: { router?: ReturnType<typeof createBrowserRouter> }) {
+  return <RouterProvider router={router ?? (browserRouter ??= createBrowserRouter(routeObjects))} />
 }

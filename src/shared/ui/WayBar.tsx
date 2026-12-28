@@ -5,7 +5,7 @@ import { OminetIcon } from './ominet/OminetIcon.jsx'
 
 // Highest history position reached, so Next is only live when there is somewhere to go.
 let furthest = 0
-const position = () => (window.history.state?.idx as number | undefined) ?? 0
+const position = () => (typeof window === 'undefined' ? 0 : ((window.history.state?.idx as number | undefined) ?? 0))
 
 const LINKABLE = new Set(['/home', '/communities', '/opportunities', '/messages', '/settings', '/learn', '/career-growth', '/admin', '/trust'])
 const label = (part: string) =>

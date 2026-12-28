@@ -1,3 +1,25 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {"source": "/about", "destination": "/about/index.html"},
+    {"source": "/explore", "destination": "/explore/index.html"},
+    {"source": "/how-it-works", "destination": "/how-it-works/index.html"},
+    {"source": "/blog", "destination": "/blog/index.html"},
+    {"source": "/trust", "destination": "/trust/index.html"},
+    {"source": "/help", "destination": "/help/index.html"},
+    {"source": "/help/faq", "destination": "/help/faq/index.html"},
+    {"source": "/terms", "destination": "/terms/index.html"},
+    {"source": "/privacy", "destination": "/privacy/index.html"},
+    {"source": "/cookies", "destination": "/cookies/index.html"},
+    {"source": "/identity-agreement", "destination": "/identity-agreement/index.html"},
+    {"source": "/verification-consent", "destination": "/verification-consent/index.html"},
+    {"source": "/conduct", "destination": "/conduct/index.html"},
+    {"source": "/dpa", "destination": "/dpa/index.html"},
+    {"source": "/acceptable-use", "destination": "/acceptable-use/index.html"},
+    {"source": "/copyright", "destination": "/copyright/index.html"},
+    {"source": "/community-guidelines", "destination": "/community-guidelines/index.html"},
+    {"source": "/security-practices", "destination": "/security-practices/index.html"},
+    {"source": "/((?!api/).*)", "destination": "/app.html"}
+  ]
 }

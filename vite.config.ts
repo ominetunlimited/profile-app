@@ -2,7 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  // The build-time renderer is one self-contained file; vendor chunking applies to the browser build only.
+  ssr: { noExternal: true },
   plugins: [react()],
   resolve: {
     alias: {
@@ -21,6 +23,7 @@ export default defineConfig({
         // Vendor libraries are split by package so they cache independently across deploys: they change far less
         // often than app code. Screens are already split per route with React.lazy (§29.1).
         manualChunks(id: string) {
+          if (isSsrBuild) return undefined
           if (!id.includes('node_modules')) return undefined
           if (id.includes('framer-motion')) return 'framer-motion'
           if (id.includes('@supabase')) return 'supabase'
@@ -31,4 +34,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

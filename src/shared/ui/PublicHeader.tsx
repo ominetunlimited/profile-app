@@ -1,6 +1,6 @@
 import { WayBar } from './WayBar'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ColourModeSelect } from '@/shared/ui/ColourModeSelect'
 import { useLanguage } from '@/app/LanguageContext'
 import { LanguagePicker } from './LanguagePicker'
@@ -71,6 +71,7 @@ function SolutionsMenu() {
 export function PublicHeader() {
   const { t } = useLanguage()
   const [menu, setMenu] = useState(false)
+  const { pathname } = useLocation()
   useEffect(() => {
     if (!menu) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
@@ -152,7 +153,7 @@ export function PublicHeader() {
           ))}
         </nav>
       </div>
-      {window.location.pathname !== '/' && <WayBar home="/" />}
+      {pathname !== '/' && <WayBar home="/" />}
     </header>
     </>
   )
