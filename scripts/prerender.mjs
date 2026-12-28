@@ -3,6 +3,8 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 
 const dist = path.resolve('dist')
+// Node 20 has no WebSocket and the Supabase client refuses to load without one. Nothing connects at build time.
+globalThis.WebSocket ??= class {}
 const { render, PRERENDER_PATHS } = await import(path.resolve('dist-ssr/entry.js'))
 const shell = await readFile(path.join(dist, 'index.html'), 'utf8')
 const vercel = JSON.parse(await readFile('vercel.json', 'utf8'))
