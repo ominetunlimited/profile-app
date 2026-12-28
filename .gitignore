@@ -9,3 +9,4 @@ dist-ssr
 .vercel
 .env*
 !.env.local.example
+dist-ssr

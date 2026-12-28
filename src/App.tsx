@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { AccountProvider } from '@/app/AccountContext'
 import { AdminProvider } from '@/app/AdminContext'
 import { LanguageProvider } from '@/app/LanguageContext'
@@ -14,14 +15,14 @@ import { AccessibilityEffects } from '@/shared/ui/AccessibilityEffects'
  * independent of the consumer AccountContext (dev-only staffRole), so a
  * real admin and a consumer session are two separate things RequireStaff/
  * RequireOwner (guards.tsx) can each satisfy on their own. */
-export function App() {
+export function App({ router }: { router?: ComponentProps<typeof AppRouter>['router'] } = {}) {
   return (
     <LanguageProvider>
       <AccountProvider>
         <AdminProvider>
           <AccessibilityEffects />
           <div className="pb-14">
-            <AppRouter />
+            <AppRouter router={router} />
           </div>
         </AdminProvider>
       </AccountProvider>

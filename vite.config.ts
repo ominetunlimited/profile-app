@@ -1,8 +1,19 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild, mode }) => ({
+  // The build-time renderer only draws signed-out pages and never calls the server, but the Supabase client refuses to
+  // load without an address. CI builds have none, so give the renderer (never the browser bundle) placeholders.
+  define:
+    isSsrBuild && !loadEnv(mode, process.cwd()).VITE_SUPABASE_URL
+      ? {
+          'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('https://prerender.invalid'),
+          'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify('prerender'),
+        }
+      : {},
+  // The build-time renderer is one self-contained file; vendor chunking applies to the browser build only.
+  ssr: { noExternal: true },
   plugins: [react()],
   resolve: {
     alias: {
@@ -21,6 +32,7 @@ export default defineConfig({
         // Vendor libraries are split by package so they cache independently across deploys: they change far less
         // often than app code. Screens are already split per route with React.lazy (§29.1).
         manualChunks(id: string) {
+          if (isSsrBuild) return undefined
           if (!id.includes('node_modules')) return undefined
           if (id.includes('framer-motion')) return 'framer-motion'
           if (id.includes('@supabase')) return 'supabase'
@@ -31,4 +43,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
