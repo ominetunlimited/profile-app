@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { friendlyActionError } from '@/shared/friendlyError'
+import { uploadMediaAsset } from '@/app/mediaAssetStore'
+import { clearOnboardingDraft, loadOnboardingDraft, saveOnboardingDraft } from './onboardingDraft'
 import { Link } from 'react-router-dom'
 import { UserAvatar } from '@/shared/ui/UserAvatar'
 import { useNavigate } from 'react-router-dom'
@@ -9,7 +12,6 @@ import { ProfileBackground } from '@/shared/ui/profile/ProfileBackground'
 import { useAccount } from '@/app/AccountContext'
 import { listActivities, ownerKey, postActivity } from '@/app/activityStore'
 import { updateDemoAccount } from '@/app/demoAccountStore'
-import { resizeImage } from '@/app/mediaStore'
 import { computeTrustScore } from '@/app/trustScore'
 import { getAccountVisibility, setAccountVisibility, useAccountsCacheVersion, type ProfileVisibility } from '@/app/demoAccountStore'
 
@@ -68,17 +70,24 @@ export function OnboardingPage() {
   const navigate = useNavigate()
   const owner = account ? ownerKey(account) : ''
 
-  const [step, setStep] = useState(0)
+  const [draft] = useState(() => loadOnboardingDraft(owner))
+  const [step, setStep] = useState(draft.step ?? 0)
   const [exitOpen, setExitOpen] = useState(false)
-  const [name, setName] = useState(account?.legalName ?? '')
-  const [role, setRole] = useState((account?.accountType === 'individual' && account.headline) || '')
-  const [place, setPlace] = useState((account?.accountType === 'individual' && account.city) || '')
-  const [idMethod, setIdMethod] = useState<number | null>(null)
-  const [work, setWork] = useState('')
-  const [detail, setDetail] = useState('')
-  const [skillsInput, setSkillsInput] = useState('')
-  const [evidenceDataUrl, setEvidenceDataUrl] = useState<string | null>(null)
-  const [recordPosted, setRecordPosted] = useState(false)
+  const [name, setName] = useState(draft.name ?? account?.legalName ?? '')
+  const [role, setRole] = useState(draft.role ?? ((account?.accountType === 'individual' && account.headline) || ''))
+  const [place, setPlace] = useState(draft.place ?? ((account?.accountType === 'individual' && account.city) || ''))
+  const [idMethod, setIdMethod] = useState<number | null>(draft.idMethod ?? null)
+  const [work, setWork] = useState(draft.work ?? '')
+  const [detail, setDetail] = useState(draft.detail ?? '')
+  const [skillsInput, setSkillsInput] = useState(draft.skillsInput ?? '')
+  const [evidence, setEvidence] = useState<File | null>(null)
+  const [recordPosted, setRecordPosted] = useState(draft.recordPosted ?? false)
+  const [saving, setSaving] = useState(false)
+  const [recordError, setRecordError] = useState<string | null>(null)
+
+  useEffect(() => {
+    saveOnboardingDraft(owner, { step, name, role, place, work, detail, skillsInput, idMethod, recordPosted })
+  }, [owner, step, name, role, place, work, detail, skillsInput, idMethod, recordPosted])
   useAccountsCacheVersion()
   const visibility: ProfileVisibility = getAccountVisibility(owner)
   const [visibilityError, setVisibilityError] = useState<string | null>(null)
@@ -95,30 +104,49 @@ export function OnboardingPage() {
     updateDemoAccount(account.email, updated)
   }
 
-  async function saveRecord() {
-    if (!owner || recordPosted) return
-    await postActivity({
-      ownerEmail: owner,
-      type: 'Project',
-      title: work.trim(),
-      description: detail.trim(),
-      skills: skillsInput.split(',').map((s) => s.trim()).filter(Boolean),
-      tools: [],
-      collaborators: [],
-      cvPortfolioInclude: true,
-      visibility: 'public',
-    })
-    setRecordPosted(true)
+  /** Returns true when it is safe to move on. */
+  async function saveRecord(): Promise<boolean> {
+    if (!owner || recordPosted) return true
+    setSaving(true)
+    setRecordError(null)
+    try {
+      const record = await postActivity({
+        ownerEmail: owner,
+        type: 'Project',
+        title: work.trim(),
+        description: detail.trim(),
+        skills: skillsInput.split(',').map((s) => s.trim()).filter(Boolean),
+        tools: [],
+        collaborators: [],
+        cvPortfolioInclude: true,
+        visibility: 'public',
+      })
+      setRecordPosted(true)
+      if (evidence) {
+        try {
+          await uploadMediaAsset({ file: evidence, ownerEmail: owner, targetType: 'activity', targetId: record.id })
+        } catch {
+          setRecordError('Your record is saved, but the photo did not upload. Add it from the record on your profile. Press Continue to carry on.')
+          return false
+        }
+      }
+      return true
+    } catch (e) {
+      setRecordError(friendlyActionError(e, 'Your record was not saved. Check your connection and try again.'))
+      return false
+    } finally {
+      setSaving(false)
+    }
   }
 
-  function next() {
+  async function next() {
     if (step === 0) {
       if (!named) return
       saveIdentity()
     }
     if (step === 2) {
-      if (!worked) return
-      saveRecord()
+      if (!worked || saving) return
+      if (!(await saveRecord())) return
     }
     setStep((s) => Math.min(4, s + 1))
   }
@@ -184,8 +212,8 @@ export function OnboardingPage() {
                 )
               })}
               <div className="mt-4 border-t border-dashed border-border-strong pt-3.5 text-[11px] leading-relaxed text-text-1">
-                Steps 4 and 5 unlock as you go. Everything you enter is saved as you type — closing the tab loses
-                nothing.
+                Steps 4 and 5 unlock as you go. Your answers are saved on this device as you type. A chosen photo is
+                uploaded only when you continue past step 3.
               </div>
             </nav>
 
@@ -337,13 +365,13 @@ export function OnboardingPage() {
                       </span>
                     </label>
                     <div>
-                      <div className="mb-2 text-xs font-medium text-text-0">Attach evidence — optional now, but it doubles what this record is worth</div>
+                      <div className="mb-2 text-xs font-medium text-text-0">Attach a photo as evidence (optional)</div>
                       <div className="rounded-xl border-[1.5px] border-dashed border-border-strong bg-surface-sunken p-4 text-center">
-                        {evidenceDataUrl ? (
-                          <div className="text-xs font-medium text-success">✓ File attached</div>
+                        {evidence ? (
+                          <div className="text-xs font-medium text-success">✓ {evidence.name} will upload when you continue</div>
                         ) : (
                           <>
-                            <div className="mb-1 text-[12.5px] font-medium text-text-0">Drop files, or take a photo</div>
+                            <div className="mb-1 text-[12.5px] font-medium text-text-0">Choose a photo, or take one</div>
                             <div className="mx-auto mb-3 max-w-[44ch] text-[11.5px] leading-relaxed text-text-1">
                               A sign-off sheet, a purchase order, a site photo, a report. Anything a verifier would
                               recognise.
@@ -359,7 +387,7 @@ export function OnboardingPage() {
                               className="hidden"
                               onChange={(e) => {
                                 const file = e.target.files?.[0]
-                                if (file) resizeImage(file, 1600).then(setEvidenceDataUrl)
+                                if (file) setEvidence(file)
                               }}
                             />
                           </label>
@@ -372,7 +400,7 @@ export function OnboardingPage() {
                               className="hidden"
                               onChange={(e) => {
                                 const file = e.target.files?.[0]
-                                if (file) resizeImage(file, 1600).then(setEvidenceDataUrl)
+                                if (file) setEvidence(file)
                               }}
                             />
                           </label>
@@ -392,14 +420,20 @@ export function OnboardingPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <Button disabled={!worked} onClick={next}>
-                      Continue
+                    <Button disabled={!worked || saving} onClick={next}>
+                      {saving ? 'Saving…' : 'Continue'}
                     </Button>
                     <Button variant="secondary" onClick={back}>
                       Back
                     </Button>
                     {!worked && <span className="text-[11.5px] text-text-1">Describe what you did to continue.</span>}
                   </div>
+                  {recordError && (
+                    <p role="alert" className="mt-3 text-xs text-danger">
+                      {recordError}
+                    </p>
+                  )}
+                  {recordPosted && <p className="mt-3 text-xs text-text-1">This record is already saved. To change it, edit it from your profile.</p>}
                 </div>
               )}
 
@@ -450,28 +484,19 @@ export function OnboardingPage() {
 
                   <div className="mb-4.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <OutcomeCard
-                      glyph="✓"
+                      glyph="○"
                       label="Identity"
-                      tone={named ? 'trust' : 'warning'}
-                      body={named ? 'Confirmed. Every record you add from now on carries weight.' : 'Not yet confirmed — your records stay unverified until it is.'}
+                      tone="neutral"
+                      body="Entering your name does not verify it. Submit your ID, or check its status, in Trust Passport."
                     />
                     <OutcomeCard
                       glyph="◷"
-                      label={recordPosted ? '1 record, awaiting verification' : 'No record yet'}
+                      label={recordPosted ? '1 record saved, not yet verified' : 'No record yet'}
                       tone="neutral"
-                      body={
-                        recordPosted
-                          ? 'With your chosen verifier. Expected within five working days; you will be told either way.'
-                          : 'You can go back to step 3 to add one at any time.'
-                      }
+                      body={recordPosted ? 'No verification request has been sent.' : 'You can go back to step 3 to add one at any time.'}
                     />
-                    <OutcomeCard glyph="○" label="Trust Score not yet issued" tone="neutral" body="A score needs at least one verified record. Showing you a number now would be meaningless." />
-                    <OutcomeCard
-                      glyph="⚠"
-                      label="Still missing"
-                      tone="warning"
-                      body="No credentials recorded, and one record is not enough for opportunity matching to be useful yet."
-                    />
+                    <OutcomeCard glyph="○" label={`Trust Score: ${trust.total}`} tone="neutral" body="See how it is calculated in Analytics." />
+                    <OutcomeCard glyph="⚠" label="Next" tone="warning" body="Add your credentials and request verification from Trust Passport." />
                   </div>
 
                   <div className="mb-4.5 rounded-2xl border border-border bg-surface p-4 shadow-sm">
@@ -521,7 +546,7 @@ export function OnboardingPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <button onClick={() => navigate('/home')} className="inline-flex min-h-[44px] items-center rounded-lg bg-accent-solid px-4.5 text-sm font-semibold text-white">
+                    <button onClick={() => { clearOnboardingDraft(owner); navigate('/home') }} className="inline-flex min-h-[44px] items-center rounded-lg bg-accent-solid px-4.5 text-sm font-semibold text-white">
                       Go to my PROFILE
                     </button>
                     <Button variant="secondary" onClick={back}>
@@ -604,8 +629,8 @@ export function OnboardingPage() {
           <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-[min(420px,100%)] rounded-2xl border border-border bg-surface p-6 shadow-2xl">
             <div className="mb-2 text-[17px] font-semibold text-text-0">Saved. Nothing is lost.</div>
             <p className="mb-4.5 text-[13px] leading-relaxed text-text-1">
-              You are on step {step + 1} of 5. When you come back, Home will show a single card picking up exactly
-              where you stopped. We will not email you about it more than once.
+              You are on step {step + 1} of 5. Your answers are saved on this device, so setup opens where you
+              stopped. A photo you have not uploaded needs choosing again.
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <button onClick={() => setExitOpen(false)} className="rounded-lg border border-border-strong px-3.5 py-2 text-sm font-semibold text-text-0">
