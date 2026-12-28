@@ -1,5 +1,10 @@
 -- Just enough of Supabase for the migrations to apply on plain PostgreSQL. For tests only, never for a real project.
-create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+-- Roles belong to the whole server, so create them only if an earlier run has not.
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+end $$;
 create schema auth; create schema storage; create schema realtime; create schema net; create schema vault;
 create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
