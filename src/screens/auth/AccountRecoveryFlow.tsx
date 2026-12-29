@@ -5,6 +5,8 @@ import { Button } from '@/shared/ui/Button'
 import { Field, PasswordInput, TextInput } from '@/shared/ui/Field'
 import { resetPassword } from '@/app/demoAccountStore'
 import { supabase } from '@/app/supabaseClient'
+import { BREACHED_PASSWORD_MESSAGE, isBreachedPassword } from '@/app/passwordBreach'
+import { friendlyActionError } from '@/shared/friendlyError'
 import { passwordMeetsPolicy } from '@/app/accountTypes'
 
 type RecoveryMethod = 'email' | 'phone' | 'device' | 'identity'
@@ -183,9 +185,13 @@ export function ResetPasswordCallback() {
         className="w-full"
         disabled={!meetsPolicy || !match}
         onClick={async () => {
+          if (await isBreachedPassword(newPassword)) {
+            setError(BREACHED_PASSWORD_MESSAGE)
+            return
+          }
           const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
           if (updateError) {
-            setError(updateError.message)
+            setError(friendlyActionError(updateError, 'Your password was not changed. Please request a new reset link and try again.'))
             return
           }
           setDone(true)

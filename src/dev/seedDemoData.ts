@@ -45,7 +45,7 @@ async function seedIfMissing(ownerEmail: string, entries: Parameters<typeof post
 async function registerOrRefresh(email: string, account: IndividualAccount | OrganisationAccount) {
   await waitForAccountsCacheReady()
   if (!emailIsRegistered(email)) {
-    await saveDemoAccount(email, DEMO_PASSWORD, account)
+    await saveDemoAccount(email, DEMO_PASSWORD, account, undefined, { dateOfBirth: '1990-01-01' })
   } else {
     // A real session is required from here on — everything seeded below
     // (activities, etc.) is an authenticated write RLS checks against

@@ -21,6 +21,11 @@ insert into auth.users values
   ('00000000-0000-0000-0000-000000000002', 'org@x.test'),
   ('00000000-0000-0000-0000-000000000003', 'mallory@x.test'),
   ('00000000-0000-0000-0000-000000000004', 'shut@x.test');
+-- What the app sends at sign-up (0033).
+update auth.users set raw_user_meta_data = '{"date_of_birth":"1990-01-01","consents":{"identity_and_conduct":"v1","privacy_and_data":"v1"}}';
+insert into auth.users values
+  ('00000000-0000-0000-0000-000000000005', 'young@x.test', jsonb_build_object('date_of_birth', (current_date - interval '15 years')::date, 'consents', '{"identity_and_conduct":"v1","privacy_and_data":"v1"}'::jsonb)),
+  ('00000000-0000-0000-0000-000000000006', 'noconsent@x.test', '{"date_of_birth":"1990-01-01"}');
 
 set role authenticated;
 select t_as('00000000-0000-0000-0000-000000000003');
@@ -86,3 +91,19 @@ set role authenticated;
 select t_as('00000000-0000-0000-0000-000000000001');
 select t_fails($$select send_direct_pitch('openorg', repeat('c',60))$$, 'five pitches per 30 days');
 reset role;
+
+-- Consent and age (0033)
+set role authenticated;
+select t_as('00000000-0000-0000-0000-000000000005');
+select t_fails($$insert into accounts (id,email,account_type,legal_name,country) values ('00000000-0000-0000-0000-000000000005','young@x.test','individual','Y','NG')$$, 'under 16 is refused by the database');
+select t_as('00000000-0000-0000-0000-000000000006');
+select t_fails($$insert into accounts (id,email,account_type,legal_name,country) values ('00000000-0000-0000-0000-000000000006','noconsent@x.test','individual','N','NG')$$, 'sign-up without consent is refused');
+select t_as('00000000-0000-0000-0000-000000000001');
+select t_is((select count(*) from consent_records) = 2, 'both consents recorded, and only your own are visible');
+select t_is((select date_of_birth from account_private) = date '1990-01-01', 'date of birth stored privately');
+delete from consent_records;
+update consent_records set version = 'forged';
+select t_is((select count(*) from consent_records where version = 'v1') = 2, 'consent records cannot be altered or deleted');
+select t_fails($$insert into consent_records (user_id,document_group,version) values ('00000000-0000-0000-0000-000000000001','privacy_and_data','v9')$$, 'consent cannot be written directly');
+reset role;
+select t_is((select not (raw_user_meta_data ? 'date_of_birth') from auth.users where email = 'Ada@x.test' or email = 'ada@x.test'), 'date of birth removed from sign-in metadata');
