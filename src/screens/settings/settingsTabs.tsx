@@ -1,3 +1,5 @@
+import { friendlyActionError } from '@/shared/friendlyError'
+import { BREACHED_PASSWORD_MESSAGE } from '@/app/passwordBreach'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ColourModeSelect } from '@/shared/ui/ColourModeSelect'
 import { Link } from 'react-router-dom'
@@ -582,7 +584,13 @@ export function SecurityTab() {
 
   async function submitPasswordChange() {
     if (!account) return
-    const ok = await changePassword(email, currentPassword, newPassword)
+    let ok: boolean
+    try {
+      ok = await changePassword(email, currentPassword, newPassword)
+    } catch (err) {
+      setPasswordMessage(friendlyActionError(err, 'Your password was not changed. Please try again.', [BREACHED_PASSWORD_MESSAGE]))
+      return
+    }
     setPasswordMessage(ok ? 'Password updated.' : 'Current password is incorrect.')
     if (ok) {
       recordSecurityEvent(email, 'password_changed')

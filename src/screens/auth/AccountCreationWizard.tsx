@@ -18,6 +18,7 @@ import {
   type OrganisationType,
   type Pathway,
 } from '@/app/accountTypes'
+import { MINIMUM_ACCOUNT_AGE } from '@/app/signupDeclaration'
 import { useAccount } from '@/app/AccountContext'
 import { captureSession, emailIsRegistered, ensureSignedInAs, findAccountByUsername, restoreSession, saveDemoAccount, saveJourneySetup } from '@/app/demoAccountStore'
 import { resizeImage, resizeImageCover, saveAvatar, saveCover } from '@/app/mediaStore'
@@ -113,7 +114,8 @@ export function AccountCreationWizard() {
 
   const countryRec = COUNTRIES.find((c) => c.name === s.country)
   const age = ageFromDob(s.dob)
-  const dobUnderage = !!countryRec && s.dob !== '' && age !== null && age < countryRec.minAge
+  const minimumAge = Math.max(MINIMUM_ACCOUNT_AGE, countryRec?.minAge ?? MINIMUM_ACCOUNT_AGE)
+  const dobUnderage = !!countryRec && s.dob !== '' && age !== null && age < minimumAge
   const individualValid =
     s.legalName.trim().length > 1 &&
     !!countryRec &&
@@ -148,7 +150,7 @@ export function AccountCreationWizard() {
       country: s.country,
     }
     try {
-      await saveDemoAccount(s.email, s.password, newAccount, 'private')
+      await saveDemoAccount(s.email, s.password, newAccount, 'private', { dateOfBirth: s.dob })
     } catch (err) {
       // Real failure mode now that this hits a real backend (e.g. the email
       // actually got registered a moment ago, on this device or another) —
@@ -352,7 +354,7 @@ export function AccountCreationWizard() {
             <Field label="Full name">
               <TextInput value={s.legalName} onChange={(e) => patch({ legalName: e.target.value })} placeholder="As it appears on your ID" />
             </Field>
-            <Field label="Country" hint={countryRec ? `Default language: ${countryRec.lang} · minimum age ${countryRec.minAge}` : undefined}>
+            <Field label="Country" hint={countryRec ? `Default language: ${countryRec.lang} · minimum age ${minimumAge}` : undefined}>
               <SelectInput value={s.country} onChange={(e) => patch({ country: e.target.value })}>
                 <option value="">Select your country</option>
                 {COUNTRIES.map((c) => (
@@ -362,7 +364,7 @@ export function AccountCreationWizard() {
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Date of birth" error={dobUnderage ? `You need to be at least ${countryRec?.minAge} in ${s.country} to create a PROFILE account.` : undefined}>
+            <Field label="Date of birth" error={dobUnderage ? `You need to be at least ${minimumAge} in ${s.country} to create a PROFILE account.` : undefined}>
               <TextInput type="date" value={s.dob} onChange={(e) => patch({ dob: e.target.value })} />
             </Field>
             <Field label="Email address" error={s.email && emailIsRegistered(s.email) ? 'An account already exists with this email — try signing in instead.' : undefined}>
@@ -409,7 +411,7 @@ export function AccountCreationWizard() {
                 if (s.legalName.trim().length <= 1) return 'Enter your full name.'
                 if (!countryRec) return 'Select your country.'
                 if (s.dob === '') return 'Enter your date of birth.'
-                if (dobUnderage) return `You need to be at least ${countryRec?.minAge} in ${s.country} to create a PROFILE account.`
+                if (dobUnderage) return `You need to be at least ${minimumAge} in ${s.country} to create a PROFILE account.`
                 if (!isValidEmail(s.email)) return 'Enter a valid email address.'
                 if (emailIsRegistered(s.email)) return 'An account already exists with this email — try signing in instead.'
                 if (!passwordMeetsPolicy(s.password)) return 'Password needs 8+ characters, uppercase, lowercase, a number, and a symbol.'

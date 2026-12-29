@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { assertPasswordNotBreached } from './passwordBreach'
+import { signupMetadata, type SignupDeclaration } from './signupDeclaration'
 import { supabase } from './supabaseClient'
 import { joinRealtime } from './realtimeAuth'
 import type { Account, OrgRegistryLevel } from './accountTypes'
@@ -229,8 +231,9 @@ export function useAccountsCacheVersion(): number {
 
 /** §8 registration — real signup (Supabase Auth) + the `accounts` row in one
  * call, mirroring the old save-then-done shape call sites already expect. */
-export async function saveDemoAccount(email: string, password: string, account: Account, visibility?: ProfileVisibility): Promise<void> {
-  const { data, error } = await supabase.auth.signUp({ email, password })
+export async function saveDemoAccount(email: string, password: string, account: Account, visibility?: ProfileVisibility, declaration: SignupDeclaration = {}): Promise<void> {
+  await assertPasswordNotBreached(password)
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: signupMetadata(declaration) } })
   if (error) throw error
   if (data.user && data.user.identities && data.user.identities.length === 0) {
     throw new Error('An account already exists with this email — try signing in instead.')
@@ -436,6 +439,7 @@ export async function resetPassword(email: string): Promise<void> {
 export async function changePassword(email: string, currentPassword: string, newPassword: string): Promise<boolean> {
   const { error: reauthError } = await supabase.auth.signInWithPassword({ email: email.trim(), password: currentPassword })
   if (reauthError) return false
+  await assertPasswordNotBreached(newPassword) // throws a message written for people
   const { error } = await supabase.auth.updateUser({ password: newPassword })
   return !error
 }

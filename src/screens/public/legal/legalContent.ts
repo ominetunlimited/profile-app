@@ -19,7 +19,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
     title: 'Terms of Service',
     plainSummary: "Use PROFILE honestly, don't misrepresent your work or credentials, and we'll keep the platform running fairly for everyone.",
     body: [
-      'Eligibility: minimum age 15 to hold an account, 18 to transact on the Marketplace.',
+      'Eligibility: minimum age 16 to hold an account, 18 to transact on the Marketplace.',
       'Account responsibilities: keep credentials confidential, report suspected compromise immediately, and maintain accurate profile information.',
       'Platform conduct: impersonation, fraud, harassment, review manipulation, and related conduct are prohibited.',
       'Fees and subscriptions: free-tier access continues indefinitely; paid tiers are billed as disclosed at purchase and may be cancelled at any time, with access continuing through the paid period.',
@@ -120,7 +120,7 @@ export const LEGAL_DOCS: LegalDoc[] = [
       'Identity conduct: users and organisations must not impersonate individuals or organisations; create false verification claims or fake credentials; manipulate trust scores or verification systems; falsify work history, certifications, or institutional affiliations; form verification rings or review exchange networks; use bot-generated engagement or synthetic identities; or upload others’ work to the copyright system as their own.',
       'General conduct: harassment, threats, hate speech, doxxing, extortion, blackmail, sexual exploitation, scam activity, predatory recruitment, stalking, coercion, malicious misinformation, abusive negotiations, fake reviews, review manipulation, and paid trust manipulation are all prohibited, for every account type.',
       'Enforcement is escalating and always documented, explainable, and appealable within 14 days: (1) warning with documented explanation, (2) temporary feature restriction, (3) visibility reduction, (4) verification revocation, (5) account suspension, (6) permanent removal, (7) legal escalation where required by law.',
-      'Child safety: minimum account age is 15, and 18 to transact on the Marketplace. Exploitation, pornography, grooming, trafficking, and predatory behaviour toward minors receive zero tolerance, immediate law-enforcement escalation for confirmed violations, and carry no appeal right.',
+      'Child safety: minimum account age is 16, and 18 to transact on the Marketplace. Exploitation, pornography, grooming, trafficking, and predatory behaviour toward minors receive zero tolerance, immediate law-enforcement escalation for confirmed violations, and carry no appeal right.',
     ],
   },
   {

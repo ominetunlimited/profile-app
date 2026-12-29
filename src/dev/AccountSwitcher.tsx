@@ -18,7 +18,7 @@ const QUICK_SET_PASSWORD = 'Quick-set-9!'
 async function registerQuickSet(email: string, account: Account) {
   await waitForAccountsCacheReady()
   if (!emailIsRegistered(email)) {
-    await saveDemoAccount(email, QUICK_SET_PASSWORD, account)
+    await saveDemoAccount(email, QUICK_SET_PASSWORD, account, undefined, { dateOfBirth: '1990-01-01' })
   } else {
     await ensureSignedInAs(email, QUICK_SET_PASSWORD)
     await updateDemoAccount(email, account)

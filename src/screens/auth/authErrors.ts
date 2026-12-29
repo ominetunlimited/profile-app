@@ -9,6 +9,7 @@ export function friendlySignUpError(err: unknown, fallback: string): string {
   console.error('[sign-up]', err)
   const m = raw.toLowerCase()
   // Already written for people: keep it.
+  if (m.includes('known data breaches')) return raw
   if (m.includes('account already exists') || m.includes('already registered')) return 'An account already exists with this email. Try signing in instead.'
   if (m.includes('rate limit') || m.includes('too many') || m.includes('429')) return 'Too many attempts just now. Please wait a minute and try again.'
   if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed')) return 'We could not reach PROFILE. Check your connection and try again.'
