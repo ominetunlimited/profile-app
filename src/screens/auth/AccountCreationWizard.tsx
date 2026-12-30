@@ -280,7 +280,7 @@ export function AccountCreationWizard() {
               label="Official email"
               error={s.officialEmail && !isOfficialDomainEmail(s.officialEmail) ? "Needs an email on your organisation's own domain — not a personal Gmail, Yahoo or similar address." : undefined}
             >
-              <TextInput value={s.officialEmail} onChange={(e) => patch({ officialEmail: e.target.value })} placeholder="you@yourorganisation.gov" />
+              <TextInput value={s.officialEmail} onChange={(e) => patch({ officialEmail: e.target.value.trim().toLowerCase() })} placeholder="you@yourorganisation.gov" />
             </Field>
             <Field label="Registration number (optional)">
               <TextInput value={s.registrationNumber} onChange={(e) => patch({ registrationNumber: e.target.value })} placeholder="Official registration number" />
@@ -368,7 +368,7 @@ export function AccountCreationWizard() {
               <TextInput type="date" value={s.dob} onChange={(e) => patch({ dob: e.target.value })} />
             </Field>
             <Field label="Email address" error={s.email && emailIsRegistered(s.email) ? 'An account already exists with this email — try signing in instead.' : undefined}>
-              <TextInput value={s.email} onChange={(e) => patch({ email: e.target.value })} placeholder="you@example.com" />
+              <TextInput value={s.email} onChange={(e) => patch({ email: e.target.value.trim().toLowerCase() })} placeholder="you@example.com" />
             </Field>
             <Field label="Password">
               <PasswordInput value={s.password} onChange={(e) => patch({ password: e.target.value })} placeholder="At least 8 characters" />

@@ -8,6 +8,7 @@ import { platformRoleCan } from '@/app/platformAdminStore'
 import { Button } from '@/shared/ui/Button'
 
 const STATUS_TONE: Record<DataRequest['status'], string> = {
+  cancelled: 'bg-surface-sunken text-text-1',
   submitted: 'bg-warning-soft text-warning',
   in_review: 'bg-accent-soft text-accent',
   completed: 'bg-success-soft text-success',
@@ -127,6 +128,9 @@ export function AdminDataRequests() {
                 <p className="rounded-lg border border-warning bg-warning-soft p-3 text-xs text-text-0">
                   Marking this completed records the decision only. Removing the data is done separately by an operator, and records independently verified by institutions may remain in their systems.
                 </p>
+              )}
+              {selected.purgeAfter && (selected.status === 'submitted' || selected.status === 'in_review') && (
+                <p className="mb-2 text-xs text-warning">Recovery window ends {new Date(selected.purgeAfter).toLocaleDateString()}. It cannot be completed before then.</p>
               )}
               {selected.status === 'submitted' || selected.status === 'in_review' ? (
                 <>
