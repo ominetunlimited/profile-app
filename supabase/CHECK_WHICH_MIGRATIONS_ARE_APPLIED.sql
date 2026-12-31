@@ -252,6 +252,7 @@ with expected(migration, kind, name) as (
     ('0031','function','send_interview_message'),
     ('0032','function','guard_account_integrity'),
     ('0033','function','record_signup_declaration'),
+    ('0034','function','cancel_account_deletion'),
     ('0002','realtime','accounts'),
     ('0004','policy','connections.connections_delete_participant'),
     ('0010','policy_absent','notifications.notifications_insert_any_authenticated'),

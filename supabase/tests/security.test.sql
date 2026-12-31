@@ -107,3 +107,22 @@ select t_is((select count(*) from consent_records where version = 'v1') = 2, 'co
 select t_fails($$insert into consent_records (user_id,document_group,version) values ('00000000-0000-0000-0000-000000000001','privacy_and_data','v9')$$, 'consent cannot be written directly');
 reset role;
 select t_is((select not (raw_user_meta_data ? 'date_of_birth') from auth.users where email = 'Ada@x.test' or email = 'ada@x.test'), 'date of birth removed from sign-in metadata');
+
+-- Account deletion window (0034)
+set role authenticated;
+select t_as('00000000-0000-0000-0000-000000000001');
+update accounts set profile_visibility = 'public' where username = 'ada';
+insert into data_requests (user_email, kind, purge_after) values (current_account_email(), 'delete', now() - interval '1 day');
+select t_is((select purge_after > now() + interval '29 days' from data_requests where kind = 'delete'), 'the database sets the 30-day window, not the client');
+select t_is((select profile_visibility from accounts where username = 'ada') = 'private', 'profile hidden while deletion is pending');
+select t_fails($$insert into data_requests (user_email, kind) values (current_account_email(), 'delete')$$, 'only one open deletion request');
+reset role; select t_as(null);
+select t_fails($$update data_requests set status = 'completed' where kind = 'delete'$$, 'cannot be completed inside the recovery window');
+set role authenticated;
+select t_as('00000000-0000-0000-0000-000000000003');
+select t_fails($$select cancel_account_deletion()$$, 'cannot cancel someone else''s request');
+select t_as('00000000-0000-0000-0000-000000000001');
+select cancel_account_deletion();
+select t_is((select status from data_requests where kind = 'delete') = 'cancelled', 'owner can cancel');
+select t_is((select profile_visibility from accounts where username = 'ada') = 'public', 'visibility restored on cancel');
+reset role;

@@ -1,3 +1,5 @@
+import { collectMyData } from '@/app/dataExport'
+import { DeleteAccountPanel } from './DeleteAccountPanel'
 import { friendlyActionError } from '@/shared/friendlyError'
 import { BREACHED_PASSWORD_MESSAGE } from '@/app/passwordBreach'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -731,7 +733,8 @@ export function DataRightsTab() {
   const [requests, setRequests] = useState<DataRequest[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState<DataRequestKind | null>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [exportNote, setExportNote] = useState<string | null>(null)
   const [details, setDetails] = useState<Partial<Record<DataRequestKind, string>>>({})
 
   useEffect(() => {
@@ -744,19 +747,27 @@ export function DataRightsTab() {
     }
   }, [])
 
-  function downloadMyData() {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      account,
-      activities: listActivities(email),
-      verificationRequests: listVerificationRequests(email),
+  async function downloadMyData() {
+    setExporting(true)
+    setExportNote(null)
+    try {
+      const payload = await collectMyData(email)
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `profile-data-${payload.exportedAt.slice(0, 10)}.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      if (payload.couldNotExport.length) setExportNote(`Downloaded, but these parts could not be read: ${payload.couldNotExport.join(', ')}. Try again shortly.`)
+    } catch (e) {
+      setExportNote(friendlyActionError(e, 'Your data could not be downloaded. Please try again.'))
+    } finally {
+      setExporting(false)
     }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `profile-data-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
+  }
+
+  function reload() {
+    listMyDataRequests().then(setRequests).catch(() => setError('Could not load your requests.'))
   }
 
   async function submit(kind: DataRequestKind) {
@@ -766,7 +777,6 @@ export function DataRightsTab() {
       const created = await submitDataRequest(email, kind, details[kind])
       setRequests((r) => [created, ...(r ?? [])])
       setDetails((d) => ({ ...d, [kind]: '' }))
-      setConfirmingDelete(false)
     } catch {
       setError('Could not submit that request. Please try again.')
     } finally {
@@ -786,12 +796,13 @@ export function DataRightsTab() {
         <div className="flex items-center justify-between gap-3 border-b border-border py-2">
           <span>
             <span className="block text-sm text-text-0">Export your data</span>
-            <span className="block text-xs text-text-1">Download your account details, recorded activities and verification history as a JSON file.</span>
+            <span className="block text-xs text-text-1">One file with your profile, CV, portfolio records, verifications, references and messages you sent (JSON).</span>
           </span>
-          <button onClick={downloadMyData} className="flex-none rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold text-text-0">
-            Download
+          <button disabled={exporting} onClick={() => void downloadMyData()} className="flex-none rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold text-text-0">
+            {exporting ? 'Preparing…' : 'Download'}
           </button>
         </div>
+        {exportNote && <p role="status" className="text-xs text-text-1">{exportNote}</p>}
         {rows.map((r) => (
           <div key={r.kind} className="border-b border-border py-2">
             <div className="mb-1.5">
@@ -816,28 +827,12 @@ export function DataRightsTab() {
             </div>
           </div>
         ))}
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <span>
-            <span className="block text-sm text-danger">Delete account</span>
-            <span className="block text-xs text-text-1">Removes your personal data. Records that institutions or employers independently verified may remain in their own systems.</span>
-          </span>
-          <button onClick={() => setConfirmingDelete(true)} className="flex-none rounded-lg border border-danger px-3 py-1.5 text-xs font-semibold text-danger">
-            Start deletion
-          </button>
-        </div>
-        {confirmingDelete && (
-          <div role="alertdialog" aria-label="Confirm account deletion request" className="rounded-lg border border-danger bg-surface-sunken p-3 text-sm text-text-0">
-            <p className="mb-2">This sends a deletion request for review. Your account stays active until it is approved, and you will be notified.</p>
-            <div className="flex gap-2">
-              <button disabled={pending === 'delete'} onClick={() => void submit('delete')} className="rounded-lg border border-danger px-3 py-1.5 text-xs font-semibold text-danger disabled:opacity-50">
-                {pending === 'delete' ? 'Sending…' : 'Send deletion request'}
-              </button>
-              <button onClick={() => setConfirmingDelete(false)} className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold text-text-0">
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
+        <DeleteAccountPanel
+          email={email}
+          open={requests?.find((r) => r.kind === 'delete' && (r.status === 'submitted' || r.status === 'in_review'))}
+          onChange={reload}
+          onExport={() => void downloadMyData()}
+        />
         {error && (
           <p role="alert" className="text-xs text-danger">
             {error}

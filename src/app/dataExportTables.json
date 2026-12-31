@@ -1,0 +1,29 @@
+{
+  "byEmail": {
+    "accounts": ["email"], "activities": ["owner_email"], "ad_campaigns": ["advertiser_email"], "ai_decision_log": ["user_email"],
+    "applications": ["applicant_email"], "attributions": ["subject_email", "activity_owner_email"], "bookmarks": ["user_email"],
+    "comments": ["author_email"], "commerce_settings": ["owner_email"], "communities": ["owner_email"], "community_appeals": ["member_email"],
+    "community_invites": ["invitee_email"], "community_join_requests": ["requester_email"], "community_members": ["member_email"],
+    "community_poll_votes": ["voter_email"], "community_polls": ["author_email"], "community_posts": ["author_email"],
+    "connections": ["requester_email", "recipient_email"], "content_reports": ["reporter_email"], "conversation_participants": ["participant_email"],
+    "creator_templates": ["creator_email"], "cv_details": ["owner_email"], "cv_requests": ["requester_email", "target_email"],
+    "data_requests": ["user_email"], "direct_pitches": ["from_email", "to_org_email"], "disputes": ["owner_email"], "endorsements": ["user_email"],
+    "feedback_items": ["user_email"], "follows": ["follower_email"], "jobs": ["org_email"], "kyc_submissions": ["user_email"],
+    "learning_enrollments": ["owner_email"], "media_assets": ["owner_email"], "mentee_requests": ["mentee_email", "mentor_email"],
+    "mentorship_prefs": ["owner_email"], "message_attachments": ["owner_email"], "message_reactions": ["user_email"], "messages": ["sender_email"],
+    "notification_preferences": ["user_email"], "notifications": ["recipient_email"], "org_audit_log": ["actor_email"],
+    "org_portfolio_config": ["owner_email"], "org_staff": ["staff_email"], "professional_references": ["subject_email", "referee_email"],
+    "provider_references": ["user_email"], "reactions": ["user_email"], "recommendation_feedback": ["user_email"],
+    "reference_evaluations": ["subject_email", "referee_email"], "reference_requests": ["subject_email", "referee_email"],
+    "reposts": ["reposter_email"], "self_tags": ["requester_email", "activity_owner_email"], "store_items": ["owner_email"],
+    "trust_passport_shares": ["owner_email"], "user_blocks": ["blocker_email"], "verification_request_events": ["actor_email"],
+    "verification_requests": ["owner_email"], "verification_schemas": ["institution_email"]
+  },
+  "byUserId": { "account_private": "user_id", "consent_records": "user_id", "content_posts": "author_id" },
+  "excluded": {
+    "admin_notification_settings": "platform configuration", "email_log": "delivery log readable by staff only",
+    "email_settings": "platform configuration", "platform_admins": "platform staff list", "platform_settings": "platform configuration",
+    "interview_members": "exported through the interview functions", "interview_messages": "exported through the interview functions",
+    "interview_rooms": "exported through the interview functions"
+  }
+}
